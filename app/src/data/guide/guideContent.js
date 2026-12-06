@@ -667,6 +667,18 @@ export const GUIDE_ARTICLES = [
 
     // ─────────────────────── What's new (newest first) ───────────────────────
     {
+        id: 'whatsnew-bell-music',
+        section: 'new',
+        date: '2026-12-06',
+        title: 'Your music stays at its volume',
+        summary: 'Opening Combat OS no longer turns down music from another app.',
+        body: [
+            `If Spotify or another music app is playing, your first tap in Combat OS used to lower its volume until a timer bell rang. Now the music only dips while a bell rings, then goes back to normal.`,
+        ],
+        related: ['hub-timer-rounds'],
+        keywords: ['music', 'spotify', 'volume', 'bell', 'new'],
+    },
+    {
         id: 'whatsnew-guide',
         section: 'new',
         date: '2026-10-02',
