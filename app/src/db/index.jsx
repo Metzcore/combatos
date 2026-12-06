@@ -18,6 +18,7 @@ import Dexie from 'dexie'
 import { useState, useEffect, useRef, useCallback, createContext, useContext } from 'react'
 import useRoundsTimer from '../hooks/useRoundsTimer.js'
 import { normalizeBlockOrder, moveBlock } from '../utils/blockOrder.js'
+import { primeBell, ringBell } from '../utils/bellAudio.js'
 import { computeSessionCounts } from '../utils/phaseUnlock.js'
 import { trySyncQueue, enqueueSync, initSyncListeners } from '../sync/syncQueue.js'
 import { useAuth } from '../auth/AuthProvider.jsx'
@@ -399,11 +400,23 @@ export function DBProvider({ children }) {
         interimAudioRef.current = new Audio('/bell-interim.mp3')
         interimAudioRef.current.volume = 1.0
 
-        // Optional: unlock audio on first document click
+        // Unlock both bells on a tap so timers can ring them later. The unlock
+        // plays MUTED (see utils/bellAudio.js): an audible play-then-pause kept
+        // other apps' music turned down until a bell next played to its end.
+        // Stops listening once both unlocked; otherwise retries on the next tap.
+        let unlocked = false
+        let unlocking = false
         const unlockAudio = () => {
-            if (audioRef.current) { audioRef.current.play().then(() => audioRef.current.pause()).catch(() => { }); }
-            if (interimAudioRef.current) { interimAudioRef.current.play().then(() => interimAudioRef.current.pause()).catch(() => { }); }
-            document.removeEventListener('click', unlockAudio)
+            if (unlocked || unlocking) return
+            unlocking = true
+            Promise.all([primeBell(audioRef.current), primeBell(interimAudioRef.current)])
+                .then(([main, interim]) => {
+                    unlocking = false
+                    if (main && interim) {
+                        unlocked = true
+                        document.removeEventListener('click', unlockAudio)
+                    }
+                })
         }
         document.addEventListener('click', unlockAudio)
         return () => document.removeEventListener('click', unlockAudio)
@@ -429,10 +442,7 @@ export function DBProvider({ children }) {
 
     // ── Alarm (bell + vibrate + flash) ────────────────────────────────────────
     const triggerAlarm = useCallback(() => {
-        if (audioRef.current) {
-            audioRef.current.currentTime = 0
-            audioRef.current.play().catch(console.error)
-        }
+        ringBell(audioRef.current).catch(console.error)
         try {
             if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
                 navigator.vibrate([500, 200, 500])
@@ -445,10 +455,7 @@ export function DBProvider({ children }) {
     }, [])
 
     const triggerInterimAlarm = useCallback(() => {
-        if (interimAudioRef.current) {
-            interimAudioRef.current.currentTime = 0
-            interimAudioRef.current.play().catch(console.error)
-        }
+        ringBell(interimAudioRef.current).catch(console.error)
         try {
             if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
                 navigator.vibrate([200]) // Short vibrate for interim
