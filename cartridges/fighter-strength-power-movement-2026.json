@@ -1,0 +1,463 @@
+{
+  "schemaVersion": 3,
+  "cartridgeVersion": "1.0.0",
+  "cartridgeId": "fighter-strength-power-movement-2026",
+  "type": "training",
+  "label": "Fighter Strength, Power & Movement - Eight-Week Base",
+  "summary": "Build relative strength, explosive capacity and an athletic physique with balanced core work and mobility around combat classes.",
+  "outcomes": [
+    "Build relative strength while keeping combat practice productive",
+    "Practise powerful movement with control and full recovery",
+    "Develop upper chest, calves, biceps and abdominal strength",
+    "Build comfortable movement range and balanced trunk control"
+  ],
+  "tags": [
+    "relative-strength",
+    "combat-support",
+    "upper-lower",
+    "power",
+    "core",
+    "mobility",
+    "eight-week",
+    "targeted-hypertrophy"
+  ],
+  "requirements": {
+    "equipment": [
+      "Barbell, weight plates and squat rack",
+      "Adjustable bench",
+      "Dumbbells",
+      "Pull-up bar and secure weighted pull-up belt",
+      "Landmine attachment",
+      "Cable station with handles",
+      "Rear-delt machine",
+      "Leg curl machine",
+      "Standing calf raise machine",
+      "Slam ball and clear permitted floor space",
+      "Exercise mat",
+      "Normal class and partner-practice equipment"
+    ]
+  },
+  "description": "An eight-week base around four combat classes and two focused lifting days. Build relative strength and explosive capacity alongside upper-chest, calf, biceps and abdominal development. Balanced core work and comfortable mobility support an athletic, capable physique.\n\nWeeks 1-2: use the shown two-set base with 3-4 clean reps available. From week 3, add a third set only where marked if recovered; keep 2-3 reps available. Rest fully and keep power crisp. Optional class-day core replaces missed work or stays easy; Sunday remains recovery-focused.\n\nAdd reps within the range, then the smallest practical load increase. Review after weeks 2 and 4 and again after eight weeks from your actual start. Hold or reduce work when recovery falls. Repeat or adjust the next block according to strength, movement quality and combat performance.",
+  "cycle": {
+    "dayCount": 7,
+    "weeksPerBlock": 8,
+    "blocks": [
+      {
+        "id": "base",
+        "label": "Eight-week strength, power and movement base"
+      }
+    ]
+  },
+  "days": [
+    {
+      "day": 1,
+      "label": "Monday - MMA striking class",
+      "type": "custom",
+      "focus": "Attend the scheduled class, including sparring as appropriate. Record actual drills, pads, live rounds and duration. Count demanding rounds in the week's load; no extra conditioning finisher is prescribed."
+    },
+    {
+      "day": 2,
+      "label": "Tuesday - Boxing drills and optional core",
+      "type": "custom",
+      "focus": "Boxing drills and light bag work; log actual content and duration. If time and recovery allow, use 5-10 min of easy Core A/B practice or replace a missed core block. Record extras in notes and select Abs when performed; extra work is optional."
+    },
+    {
+      "day": 3,
+      "label": "Wednesday - MMA grappling class",
+      "type": "custom",
+      "focus": "Attend the scheduled grappling class, including live rounds as appropriate. Log drills, rounds and duration honestly. Use the actual demand of this session when choosing the lifting dose later in the week."
+    },
+    {
+      "day": 4,
+      "label": "Thursday - Kickboxing drills and optional mobility",
+      "type": "custom",
+      "focus": "Kickboxing drills and light bag work; log actual content and duration. Optional 5-10 min comfortable mobility or easy core practice if fresh. Extra core replaces missed work or remains light; preserve Friday's lifting quality."
+    },
+    {
+      "day": 5,
+      "label": "Friday - Upper-body strength and Core A",
+      "type": "training",
+      "focus": "Upper-body strength, upper chest and biceps, Core A and mobility. Allow 100-120 min including rests and transitions. Start with two sets; only marked exercises progress to three. Main lifts take priority when time is short.",
+      "blocks": [
+        {
+          "kind": "mobility",
+          "label": "Upper-body preparation - 10-15 min total",
+          "items": [
+            {
+              "id": "d5-walk-prep",
+              "name": "Easy walk and shoulder/scapular preparation",
+              "dose": "3-4 min: easy walking, comfortable arm circles and controlled shoulder-blade movement.",
+              "cue": "Prepare without fatigue; use comfortable movement rather than forcing a position."
+            },
+            {
+              "id": "d5-thoracic-prep",
+              "name": "Quadruped Thoracic Rotation",
+              "dose": "1 x 5 slow repetitions each side; about 2 min.",
+              "cue": "Turn through a comfortable upper-back range while keeping the pelvis quiet. Range comes from control, not from chasing a stretch."
+            },
+            {
+              "id": "d5-ramp",
+              "name": "Lift-specific preparation sets",
+              "dose": "5-8 min distributed immediately before pulling and pressing: easy bodyweight/assisted pulling, then gradual press warm-up sets.",
+              "cue": "Use these sets to choose today's working load. Preparation sets are separate from the prescribed work sets."
+            }
+          ]
+        },
+        {
+          "kind": "strength",
+          "label": "Main upper-body strength - about 35-45 min",
+          "items": [
+            {
+              "id": "d5-weighted-chin",
+              "name": "Weighted Chin-Up",
+              "target": "Vertical pull / Lats / Biceps / Relative strength",
+              "sets": 2,
+              "reps": "4-6",
+              "prescription": {
+                "rir": 3,
+                "note": "Rest 150-180s. Log added belt load only; use bodyweight if needed. Weeks 3-8: add one third set only if recovering well; otherwise keep two."
+              },
+              "cue": "Use strict, comfortable repetitions without swinging. Progress added load only after all work sets reach six clean reps with reserve; there is no max-repetition test."
+            },
+            {
+              "id": "d5-incline",
+              "name": "Incline Barbell Bench Press",
+              "target": "Upper chest / Triceps / Pressing strength",
+              "sets": 2,
+              "reps": "5-8",
+              "prescription": {
+                "rir": 3,
+                "note": "Rest 150-180s. Barbell loads include the bar. Weeks 3-8: add one third set only if recovering well; otherwise keep two."
+              },
+              "cue": "Keep the setup stable and use a comfortable incline and range. This is the main upper-chest strength movement; keep the final reps controlled."
+            },
+            {
+              "id": "d5-row",
+              "name": "Chest-Supported Dumbbell Row",
+              "target": "Horizontal pull / Mid-back / Lats",
+              "sets": 2,
+              "reps": "6-10",
+              "prescription": {
+                "rir": 3,
+                "note": "Rest 120s. Weeks 3-8: add one third set only if recovering well; otherwise keep two."
+              },
+              "cue": "Support the chest on the bench and row without jerking. Horizontal pulling complements vertical pulling and the week's pressing."
+            }
+          ]
+        },
+        {
+          "kind": "strength",
+          "label": "Pressing, arms and rear shoulders - about 20 min",
+          "items": [
+            {
+              "id": "d5-landmine",
+              "name": "Standing One-Arm Landmine Press",
+              "target": "Shoulders / Triceps / Diagonal pressing",
+              "sets": 2,
+              "reps": "8-12 each side",
+              "prescription": {
+                "rir": 3,
+                "note": "Rest 90s after both sides. Keep two sets. One logged set includes both sides."
+              },
+              "cue": "Use a comfortable stance and press along the bar's arc without leg drive or forced twisting. This adds a second pressing pattern; a comfortable incline dumbbell press is an alternative, not extra work."
+            },
+            {
+              "id": "d5-curl",
+              "name": "Standing Dumbbell Curl",
+              "target": "Biceps",
+              "sets": 2,
+              "reps": "8-12",
+              "prescription": {
+                "rir": 3,
+                "note": "Rest 60-90s. Weeks 3-8: add one third set only if recovering well; otherwise keep two."
+              },
+              "cue": "Keep the upper arms quiet and control the lowering. Direct arm work supports the appearance goal without requiring a long accessory circuit."
+            },
+            {
+              "id": "d5-rear-delt",
+              "name": "Rear-Delt Machine",
+              "target": "Rear shoulders / Upper back",
+              "sets": 2,
+              "reps": "12-20",
+              "prescription": {
+                "rir": 3,
+                "note": "Rest 60-90s. Keep two sets."
+              },
+              "cue": "Use the chest support and avoid shrugging. A small rear-shoulder dose rounds out the pressing and pulling work."
+            }
+          ]
+        },
+        {
+          "kind": "core",
+          "label": "Core A - strength and stability - 12-18 min",
+          "items": [
+            {
+              "id": "d5-core-crunch",
+              "name": "Kneeling Cable Crunch",
+              "target": "Rectus abdominis / Controlled trunk flexion",
+              "sets": 2,
+              "reps": "8-15",
+              "prescription": {
+                "rir": 3,
+                "note": "Rest 60-90s. Weeks 3-8: add one third set only if recovering well; otherwise keep two."
+              },
+              "cue": "Bring the ribs toward the pelvis through a comfortable range without pulling with the arms. Increase resistance only when the same controlled movement is repeatable."
+            },
+            {
+              "id": "d5-core-side",
+              "name": "Side Bridge",
+              "target": "Lateral trunk stability",
+              "sets": 2,
+              "reps": "15-30 sec each side",
+              "prescription": {
+                "note": "Rest 45-60s after both sides. Stop before shaking or position loss; shorten the lever if needed. Note actual hold times; one logged set covers both sides."
+              },
+              "cue": "Maintain a comfortable straight trunk while breathing. This trains lateral control; omit a side or the exercise if it reproduces discomfort rather than forcing the hold."
+            },
+            {
+              "id": "d5-core-bird",
+              "name": "Bird Dog",
+              "target": "Trunk control / Moving-limb stability",
+              "sets": 2,
+              "reps": "6 each side",
+              "prescription": {
+                "rir": 4,
+                "note": "Rest 45-60s. Keep both sets easy; one logged set includes both sides."
+              },
+              "cue": "Reach slowly with the opposite arm and leg without twisting or arching. Controlled limb movement challenges trunk position; shorten the reach if control changes."
+            }
+          ]
+        },
+        {
+          "kind": "cooldown",
+          "label": "Comfortable mobility - 10-15 min total",
+          "items": [
+            {
+              "id": "d5-cool-walk",
+              "name": "Easy walk and relaxed breathing",
+              "dose": "3-5 min.",
+              "cue": "Let breathing settle before stretching; the cooldown is part of the session budget."
+            },
+            {
+              "id": "d5-cool-chest",
+              "name": "Comfortable Chest and Lat Stretch",
+              "dose": "2 x 20-30 sec each position/side, with relaxed transitions; about 4-5 min.",
+              "cue": "Choose a supported position with mild tension only. Work on comfortable range without forcing the shoulder or rib cage."
+            },
+            {
+              "id": "d5-cool-hip",
+              "name": "Seated Hip Rotation Practice",
+              "dose": "1-2 x 5 gentle transitions each side; about 3-5 min.",
+              "cue": "Use a supported seated position and a small range if needed. Keep movement smooth and omit any position that provokes symptoms."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "day": 6,
+      "label": "Saturday - Partner practice, legs and Core B",
+      "type": "training",
+      "focus": "Light partner practice first, then a 10-15 min break, lower-body preparation, optional power, legs, Core B and mobility. Allow 150-180 min overall. If practice becomes demanding or time runs short, reduce accessories and omit optional power; protect movement quality.",
+      "blocks": [
+        {
+          "kind": "conditioning",
+          "label": "Light partner practice - about 60 min including its warm-up",
+          "items": [
+            {
+              "id": "d6-partner",
+              "name": "Chosen Pads, Drills and Light Technical Sparring",
+              "rounds": 1,
+              "roundLength": "About 60 min total including preparation",
+              "rest": "As needed between drills and rounds",
+              "cue": "One practice session, not one continuous round. Choose actual content with your partners and keep the intended light intensity. Log actual rounds, duration and intensity in item/session notes. Then take a 10-15 min break for fluids and a familiar snack before lifting."
+            }
+          ]
+        },
+        {
+          "kind": "mobility",
+          "label": "Lower-body preparation - 10-15 min total",
+          "items": [
+            {
+              "id": "d6-movement-prep",
+              "name": "Easy walking, hip and ankle preparation",
+              "dose": "5-7 min: easy walking, comfortable ankle rocks, unloaded hip hinges and controlled bodyweight squats.",
+              "cue": "Reassess how you move after partner practice. Use comfortable ranges and do not force pivots, knee circles or end positions."
+            },
+            {
+              "id": "d6-ramp",
+              "name": "Squat and Romanian Deadlift Preparation Sets",
+              "dose": "5-8 min distributed immediately before each lift; build gradually from easy loads.",
+              "cue": "Use preparation sets to select a repeatable work load. Keep working sets separate and adjust down if movement is uncomfortable or unusually slow."
+            }
+          ]
+        },
+        {
+          "kind": "strength",
+          "label": "Optional low-volume power - about 5 min",
+          "items": [
+            {
+              "id": "d6-slam",
+              "name": "Overhead Slam-Ball Slam",
+              "target": "Explosive trunk and upper-body action",
+              "sets": 2,
+              "reps": "3",
+              "prescription": {
+                "note": "Optional: only when fresh, comfortable and permitted space is available. Rest 90-120s; reset every repetition. No automatic third set or load increase."
+              },
+              "cue": "Use a manageable slam ball, a stable stance and crisp repetitions. Stop at slowing or loss of control; omit if tired, uncomfortable or unsure. This is power practice, not a conditioning circuit. Record omissions honestly."
+            }
+          ]
+        },
+        {
+          "kind": "strength",
+          "label": "Main lower-body strength - about 30-40 min",
+          "items": [
+            {
+              "id": "d6-squat",
+              "name": "Barbell Back Squat",
+              "target": "Quads / Glutes / Lower-body strength",
+              "sets": 2,
+              "reps": "4-6",
+              "prescription": {
+                "rir": 3,
+                "note": "Rest 150-180s. Barbell loads include the bar. Weeks 3-8: add one third set only if recovering well; otherwise keep two."
+              },
+              "cue": "Use a repeatable, comfortable depth and a stable foot position. Keep clean reps in reserve and avoid grinding; the aim is strength that leaves combat movement productive."
+            },
+            {
+              "id": "d6-rdl",
+              "name": "Romanian Deadlift",
+              "target": "Hamstrings / Glutes / Posterior trunk capacity",
+              "sets": 2,
+              "reps": "6-8",
+              "prescription": {
+                "rir": 3,
+                "note": "Rest 120-180s. Barbell loads include the bar. Keep two work sets in this block."
+              },
+              "cue": "Hinge through a controlled range with the bar close. Choose the range you can control without provoking symptoms; this supplies posterior-chain loading without a maximal pull from the floor."
+            },
+            {
+              "id": "d6-split",
+              "name": "Supported Dumbbell Split Squat",
+              "target": "Single-leg strength / Quads / Glutes",
+              "sets": 2,
+              "reps": "6-8 each side",
+              "prescription": {
+                "rir": 3,
+                "note": "Rest 90-120s after both sides. Keep two sets. One logged set includes both sides."
+              },
+              "cue": "Use light hand support and a comfortable stance. Train both sides with control; support reduces the need to turn strength work into a balance test. Reduce range or omit if uncomfortable."
+            }
+          ]
+        },
+        {
+          "kind": "strength",
+          "label": "Hamstrings and calves - about 10-15 min",
+          "items": [
+            {
+              "id": "d6-legcurl",
+              "name": "Leg Curl Machine",
+              "target": "Hamstrings / Knee flexion",
+              "sets": 2,
+              "reps": "10-15",
+              "prescription": {
+                "rir": 3,
+                "note": "Rest 60-90s. Keep two sets."
+              },
+              "cue": "Keep the hips supported and control the return. Direct knee-flexion work complements the hip-extension work in the Romanian deadlift."
+            },
+            {
+              "id": "d6-calf",
+              "name": "Standing Calf Raise Machine",
+              "target": "Calves / Gastrocnemius / Soleus",
+              "sets": 2,
+              "reps": "8-15",
+              "prescription": {
+                "rir": 3,
+                "note": "Rest 60-90s. Weeks 3-8: add one third set only if recovering well; otherwise keep two."
+              },
+              "cue": "Use a comfortable, repeatable ankle range with no bouncing. Maintain stable foot contact and stop if foot or knee discomfort changes the movement; machine numbers are setup-specific."
+            }
+          ]
+        },
+        {
+          "kind": "core",
+          "label": "Core B - abdominal, rotational and moving-limb control - 15-20 min",
+          "items": [
+            {
+              "id": "d6-core-reverse",
+              "name": "ISO Reverse Crunch",
+              "target": "Abdominal strength / Pelvic control",
+              "sets": 2,
+              "reps": "6-10",
+              "prescription": {
+                "rir": 3,
+                "note": "Rest 60-90s. Keep two sets; use a brief controlled pause on each repetition."
+              },
+              "cue": "Curl the pelvis gently toward the ribs with knees bent and lower under control. Avoid swinging or forcing the lower back; progress repeatable pelvic control before adding difficulty."
+            },
+            {
+              "id": "d6-core-twist",
+              "name": "Standing Banded Twist",
+              "target": "Controlled rotation / Obliques",
+              "sets": 2,
+              "reps": "6-8 each side",
+              "prescription": {
+                "rir": 4,
+                "note": "Rest 45-60s after both sides. Keep two sets, use light resistance and a comfortable range. One logged set includes both sides."
+              },
+              "cue": "Anchor the band securely and turn slowly through a small comfortable range without forcing a planted-foot pivot. This is controlled rotation, not a maximal punch simulation. Omit if it provokes symptoms and seek advice before progressing it."
+            },
+            {
+              "id": "d6-core-bird",
+              "name": "Bird Dog",
+              "target": "Trunk control / Moving-limb stability",
+              "sets": 2,
+              "reps": "6 each side",
+              "prescription": {
+                "rir": 4,
+                "note": "Rest 45-60s. Keep both sets easy; one logged set includes both sides."
+              },
+              "cue": "Reach slowly with the opposite arm and leg without twisting or arching. Controlled limb movement challenges trunk position; shorten the reach if control changes."
+            }
+          ]
+        },
+        {
+          "kind": "cooldown",
+          "label": "Lower-body mobility and cooldown - 10-15 min total",
+          "items": [
+            {
+              "id": "d6-cool-walk",
+              "name": "Easy walk and relaxed breathing",
+              "dose": "3-5 min.",
+              "cue": "Let breathing settle and note how the whole afternoon felt. Extra available time is permission to rest, not a requirement to add exercises."
+            },
+            {
+              "id": "d6-cool-ankle",
+              "name": "Comfortable Calf and Ankle Mobility",
+              "dose": "2 x 20-30 sec each side, followed by 5 gentle ankle rocks each side; about 3-5 min.",
+              "cue": "Use mild tension and stable foot contact without forcing the toes or knee. Seek a comfortable range rather than the deepest possible position."
+            },
+            {
+              "id": "d6-cool-hip",
+              "name": "Supported Hip Rotation and Gentle Hip-Flexor Mobility",
+              "dose": "1 x 5 comfortable hip rotations each side and 1-2 x 20-30 sec supported hip-flexor holds; about 4-5 min.",
+              "cue": "Choose a supported seated or standing setup. Keep the pelvis controlled, breathe normally and omit any stretch that reproduces discomfort."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "day": 7,
+      "label": "Sunday - Recovery and optional gentle core",
+      "type": "custom",
+      "focus": "Recovery only: comfortable mobility/stretching and optional sauna. If fresh and comfortable, include 5-10 min of easy bird-dog practice and relaxed breathing; finish well before fatigue. No loaded ab circuit or hard conditioning is scheduled. Log actual recovery content and duration, or take the day off."
+    }
+  ],
+  "features": {
+    "hipScoreRouting": false,
+    "bagWork": false
+  }
+}
