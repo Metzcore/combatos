@@ -80,6 +80,22 @@ export default defineConfig({
             workbox: {
                 globPatterns: ['**/*.{js,css,html,ico,png,svg,csv}'],
                 runtimeCaching: [
+                    // Timer bells, so they ring offline. NOT in globPatterns on
+                    // purpose: <audio> asks for byte ranges (Safari always does)
+                    // and the precache route only answers with whole files, which
+                    // Safari can refuse to play. This route slices cached files
+                    // into 206 range responses. A range response from the network
+                    // is never cached, so the app fetches each bell once in full
+                    // at startup to fill the cache (db/index.jsx, bell preload).
+                    {
+                        urlPattern: ({ url }) => /^\/bell(-interim)?\.mp3$/.test(url.pathname),
+                        handler: 'CacheFirst',
+                        options: {
+                            cacheName: 'bell-audio',
+                            cacheableResponse: { statuses: [200] },
+                            rangeRequests: true
+                        }
+                    },
                     {
                         urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
                         handler: 'CacheFirst',

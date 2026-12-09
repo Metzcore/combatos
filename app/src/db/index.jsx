@@ -19,6 +19,7 @@ import { useState, useEffect, useRef, useCallback, createContext, useContext } f
 import useRoundsTimer from '../hooks/useRoundsTimer.js'
 import { normalizeBlockOrder, moveBlock } from '../utils/blockOrder.js'
 import { primeBell, ringBell } from '../utils/bellAudio.js'
+import { createWakeLockKeeper } from '../utils/wakeLockKeeper.js'
 import { computeSessionCounts } from '../utils/phaseUnlock.js'
 import { trySyncQueue, enqueueSync, initSyncListeners } from '../sync/syncQueue.js'
 import { useAuth } from '../auth/AuthProvider.jsx'
@@ -391,7 +392,7 @@ export function DBProvider({ children }) {
     const cdIntervalRef = useRef(null)
     const audioRef = useRef(null)
     const interimAudioRef = useRef(null)
-    const wakeLockRef = useRef(null)
+    const wakeLockKeeperRef = useRef(null)
 
     // ── Preload bell audio once at provider mount ─────────────────────────────
     useEffect(() => {
@@ -399,6 +400,15 @@ export function DBProvider({ children }) {
         audioRef.current.volume = 1.0
         interimAudioRef.current = new Audio('/bell-interim.mp3')
         interimAudioRef.current.volume = 1.0
+
+        // Fill the offline bell cache (vite.config.js, 'bell-audio'). <audio>
+        // only asks for byte ranges, which the service worker never caches,
+        // so fetch each file once in full. Served from cache once it is there.
+        if (typeof navigator !== 'undefined' && navigator.serviceWorker?.controller) {
+            for (const url of ['/bell.mp3', '/bell-interim.mp3']) {
+                fetch(url).catch(() => { })
+            }
+        }
 
         // Unlock both bells on a tap so timers can ring them later. The unlock
         // plays MUTED (see utils/bellAudio.js): an audible play-then-pause kept
@@ -423,22 +433,24 @@ export function DBProvider({ children }) {
     }, [])
 
     // ── WakeLock helpers ──────────────────────────────────────────────────────
-    const requestWakeLock = useCallback(async () => {
-        try {
-            if (typeof navigator !== 'undefined' && 'wakeLock' in navigator && navigator.wakeLock) {
-                wakeLockRef.current = await navigator.wakeLock.request('screen')
-            }
-        } catch (err) {
-            console.warn('WakeLock rejected or not supported:', err)
-        }
+    // The phone drops the lock whenever the app is hidden; the keeper asks for
+    // it again when the app is visible while a timer still wants it.
+    if (wakeLockKeeperRef.current === null) {
+        wakeLockKeeperRef.current = createWakeLockKeeper({
+            getWakeLock: () => (typeof navigator !== 'undefined' ? navigator.wakeLock : undefined),
+            doc: typeof document !== 'undefined' ? document : undefined,
+        })
+    }
+
+    useEffect(() => {
+        const onVisibility = () => { wakeLockKeeperRef.current.handleVisibilityChange() }
+        document.addEventListener('visibilitychange', onVisibility)
+        return () => document.removeEventListener('visibilitychange', onVisibility)
     }, [])
 
-    const releaseWakeLock = useCallback(() => {
-        if (wakeLockRef.current) {
-            wakeLockRef.current.release().catch(console.warn)
-            wakeLockRef.current = null
-        }
-    }, [])
+    const requestWakeLock = useCallback(() => wakeLockKeeperRef.current.request(), [])
+
+    const releaseWakeLock = useCallback(() => wakeLockKeeperRef.current.release(), [])
 
     // ── Alarm (bell + vibrate + flash) ────────────────────────────────────────
     const triggerAlarm = useCallback(() => {

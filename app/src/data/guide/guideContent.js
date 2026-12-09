@@ -667,6 +667,19 @@ export const GUIDE_ARTICLES = [
 
     // ─────────────────────── What's new (newest first) ───────────────────────
     {
+        id: 'whatsnew-timer-offline-awake',
+        section: 'new',
+        date: '2026-12-09',
+        title: 'Timers you can rely on in the gym',
+        summary: 'Bells ring with no signal, and the screen stays awake when you come back.',
+        body: [
+            `Once you have opened Combat OS with a signal, the timer bells are saved on your phone and ring even with no signal.`,
+            `If you switch to another app while a timer runs, for example to skip a song, the screen stays awake again when you come back to Combat OS.`,
+        ],
+        related: ['hub-timer-rounds', 'hub-timer-basic'],
+        keywords: ['offline', 'no signal', 'bell', 'screen', 'awake', 'sleep', 'new'],
+    },
+    {
         id: 'whatsnew-bell-music',
         section: 'new',
         date: '2026-12-06',

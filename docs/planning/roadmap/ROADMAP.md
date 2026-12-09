@@ -232,6 +232,14 @@ Improvements the developer noticed in daily use, scoped one item per PR.
       during an active workout, never a forced reload; long-open apps re-check on resume. The
       load-bearing risk is the transition from today's `autoUpdate` worker on every installed
       phone — the diagnostic must prove no device gets stuck. → `prompts/W40-update-ready-banner.md`
+- [ ] W42 · **IMPL** · adds one service-worker runtime cache route; registration, `registerType`
+      and the W40 update flow are untouched (`AI-WORKFLOW.md` §8) ·
+      **Timer reliability in the gym**: (a) bells cached for offline via a `bell-audio` CacheFirst
+      route with range-request support (not the precache: `<audio>` asks for byte ranges and Safari
+      can refuse whole-file answers), filled by one full fetch per bell at startup; (b) the screen
+      wake lock is re-requested when the app becomes visible again while a timer still wants it
+      (the phone drops it on hide). Follows the bell-ducking fix (PR #112, 2026-12-06). W41 is
+      reserved (guide UK-English label conversion). No prompt file — scoped in-session 2026-12-09.
 
 ---
 
