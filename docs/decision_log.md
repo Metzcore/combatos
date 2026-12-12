@@ -2,6 +2,34 @@
 
 ---
 
+## 2026-12-12 · Timer/audio polish: colour means run state; bell assets are versioned
+
+**Context:** The developer reported other apps' music turning down whenever Combat OS opened. That
+led to six timer/audio PRs (#112–#117) plus W46 (#118, open).
+
+| # | Decision | Rationale |
+|---|----------|-----------|
+| 1 | **On Timer › Basic, colour shows run state, never purpose.** Grey = ready, solid red = running, amber = paused, for both cards. Custom Rounds keeps its work/rest/prep phase colours | Developer ruling: the "rest" timer often times boxing rounds, so purpose colours (green = rest) would mislead. Reverses W15.1's deliberately subtle running state. State text stays as the cue for colour-blind users |
+| 2 | **"Rest Timer" is renamed "Timer"** (label and aria-label). Internal ids (`rest`, `cdTime`, `restCountdown`) stay | Same reasoning as #1. Renaming the internals would be churn with no change for users |
+| 3 | **A changed audio asset gets a new URL (`?v=N`), and the app prunes old copies itself** (`pruneBellCache`) | The `bell-audio` route is cache-first, so the same URL never refreshes on installed phones. Workbox `ExpirationPlugin` was measured: it does **not** evict entries cached before it existed |
+| 4 | **Bells are cached by a runtime route with `rangeRequests`, never precached**, and warmed with one full fetch | Safari's `<audio>` needs 206 range responses, which the precache can't serve. Range responses from the network are never cached, hence the warm fetch |
+| 5 | **The first-tap audio unlock plays muted**, so it opens no audio session | A paused, part-played element held Android/iOS audio focus and turned down other apps' music until the next bell finished |
+| 6 | **Accepted platform limits for a web app:** no sound while the app is in the background (a missed bell rings on return), and no Android status-bar timer chip | Both need a native app. Timers are clock-based (`endAt`), so the time shown is always right on return |
+
+**Verified:** `main` at `7ae872c`. 1,422 tests and the build pass. The service-worker upgrade path
+and pruning were checked in the production preview. The running colour was checked by rendering the
+real `BasicTimer` in all three states at 375 px. The developer confirmed W44/W45 on a phone after
+merging.
+
+**Not done / deferred:** the timer speed refactor and the wake-lock bug (planned next), and
+interim-bell rebalancing. The Cloudflare deploy was confirmed only through the developer's phone,
+not the dashboard. PR creation through the GitHub connector needs one Submit click from the
+developer per PR.
+
+**Next:** merge #118, then plan the timer speed work, unless a client onboarding brings W37 forward.
+
+---
+
 ## 2026-09-29 · Password auth verified on a real account; two defects the tests could not catch
 
 **Context:** W31/W33 had merged but nothing had been proven end to end. The developer ran the first

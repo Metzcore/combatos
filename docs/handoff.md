@@ -1,25 +1,26 @@
 ## Current state (one line)
-Combat OS `main` at `856ed1a` — email + password sign-in and self-service recovery are live and
-verified end to end on a real account; first client provisioned and sent the URL.
-`CombatOS-Onboarding` local `main` at `09eb2e9` while its `origin/main` is still `b7bd58d` — 5
-commits unpushed.
+Combat OS `main` at `7ae872c`: timer/audio work W42–W45 merged and checked on the developer's
+phone; W46 ("Rest Timer" → "Timer") open as PR #118. `CombatOS-Onboarding` unpushed-commits
+status not re-checked since 2026-09-29.
 
 ## Pending
-- [ ] **Scope the developer's new improvement requests** — the purpose of the next session.
-- [ ] **Update `VITE_DEV_PASSWORD` in `app/.env.local`.** Changed during the recovery test, so the
-      dev sign-in button — how coding agents drive the app in a browser — fails until updated.
-- [ ] **On-device check:** sign out on one device, confirm a second device stays signed in
-      (`scope: 'local'`, merged in #98 but not yet confirmed on hardware).
-- [ ] **W32 · change password while signed in.** Traps in `prompts/W33-smtp-password-recovery.md`:
-      `@supabase/auth-js` 2.110.7 accepts `current_password` (snake_case) **only** — the camelCase
-      spelling in Supabase's docs does not exist here and is silently dropped, leaving the check
-      unenforced. And it is undocumented whether a recovery session is exempt from the "Require
-      current password" setting, so **test a full recovery with it ON before leaving it on**.
-- [ ] **Track B:** push local `main` (5 commits ahead, `docs/RFC-ADMIN-INTAKE-WORKSPACE.md`
-      untracked) · confirm `AUTOMATION_API_KEY` matches in n8n and `.dev.vars` · `/api/admin/*`
-      still has no rate limit and Cloudflare Access was *deferred* 2026-08-06, not left undone.
-- [ ] Housekeeping: rotate the temporary Supabase developer password · remove
-      `Fight-Camp-kimi-trial` · Log hub integration test + manual QA checklist.
+- [ ] **Merge PR #118** (W46 rename + roadmap ticks).
+- [ ] **Timer speed work (plan first, it touches DBProvider).** The single big context makes
+      everything that uses `useDB` redraw on each stopwatch tick (10 ms) and each rounds tick
+      (100 ms). Split the timer state into its own context and update the display about every
+      250 ms. Same PR: stopping the stopwatch calls `releaseWakeLock` while only `!cdRunning` is
+      checked, so a running rounds timer loses the wake lock.
+- [ ] **W37** before the next client is onboarded.
+- [ ] **Carried from 2026-09-29, not re-verified:**
+      - `VITE_DEV_PASSWORD` refresh.
+      - On-device sign-out check (`scope: 'local'`).
+      - W32: `current_password` is snake_case only; test recovery with "require current
+        password" ON.
+      - Track B: push local `main`, `AUTOMATION_API_KEY` match, `/api/admin/*` rate limit,
+        Cloudflare Access deferred.
+      - Housekeeping: rotate the Supabase dev password, remove `Fight-Camp-kimi-trial`.
+- [ ] Optional: rebalance or replace the interim bell (−14.8 dB RMS, now well under the main
+      bell). Not approved.
 
 ## Known auth behaviour (measured 2026-09-29 — do not re-derive)
 - A **password change revokes every other session** (8 → 1 in a controlled test). A developer
