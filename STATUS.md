@@ -1,31 +1,24 @@
 # STATUS
-_Last updated: 2026-09-29 · Auth: password sign-in + recovery shipped and verified_
+_Last updated: 2026-12-12 · Timer + audio polish (feature work)_
 
 ## Last session
-Password-based auth replaced magic link end to end, across six merged PRs (#94–#99). Email +
-password is now the only sign-in path shown; magic link stays in the code, unused by the UI (D16).
-Self-service recovery works over custom SMTP (Zoho, via the existing metzcore.com mailbox — no DNS
-change was needed).
+Six timer and audio fixes shipped, PRs #112–#117. The bell no longer turns down Spotify or YouTube
+Music when the app opens. Bells ring offline, and the screen stays awake after switching apps
+(W42). The countdown keeps real time while the app is in the background (W43). The round bell is a
+louder three-ring version (W44). The Basic timer cards turn solid red while running and amber when
+paused, so you can read them from across the gym (W45). The developer checked W44 and W45 on their
+phone after merging.
 
-Two of those PRs fixed bugs in the first attempt. W33 originally relied on Supabase's
-`PASSWORD_RECOVERY` event, but GoTrue initialises inside its own constructor at import time and
-emits that event from a `setTimeout` — both before React mounts, so `AuthProvider` subscribed too
-late and never received it. A recovery link signed the user into the app having never asked for a
-password. Caught by the developer's first real test, not by CI. Separately, `signOut()` defaulted
-to `scope: 'global'` and signed the account out on every device while the button said "Sign out on
-this device?".
-
-Verified end to end on a real account: reset requested, email delivered (spam on first send), link
-opened the set-password screen, new password worked, cartridge loaded.
+"Rest Timer" is renamed "Timer" (W46, PR #118, open). The roadmap was also brought up to date:
+W34, W38–W40 and W42–W45 are now ticked off.
 
 ## Current focus
-`main` is at `856ed1a`, 63 test files / 1213 tests green, no unmerged branches. The first client is
-correctly provisioned (one cartridge, available and active) and has been sent the URL — awaiting
-confirmation that he installed and signed in.
+`main` is at `7ae872c`. PR #118 is open, with tests (1,422) and the build passing.
 
 ## Up next
-1. New improvement work — the developer has a set of updates to scope (next session's purpose)
-2. Update `VITE_DEV_PASSWORD` in `app/.env.local`; the dev sign-in button is broken until then
-3. On-device check: sign out on one device, confirm a second stays signed in
-4. W32 · change password while signed in — see the two traps in the W33 prompt
-5. Push Track B: local `main` 5 commits ahead of `origin/main`, unpushed since 2026-08-10
+1. Merge PR #118 (the Timer rename)
+2. Timer speed work: write a plan first. While a timer runs, about 16 parts of the app redraw up
+   to 100 times a second. This also covers the wake-lock bug.
+3. W37: accounts with no programme assigned. Do this before the next client is onboarded.
+4. Update `VITE_DEV_PASSWORD`; the dev sign-in button is still broken
+5. W32: change password while signed in
