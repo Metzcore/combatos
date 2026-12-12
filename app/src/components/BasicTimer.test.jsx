@@ -52,13 +52,13 @@ beforeEach(() => {
 describe('BasicTimer — W15 block order', () => {
     it('renders stopwatch first, rest second in the default order', () => {
         const html = renderToStaticMarkup(<BasicTimer />)
-        expect(html.indexOf('aria-label="Stopwatch"')).toBeLessThan(html.indexOf('aria-label="Rest timer"'))
+        expect(html.indexOf('aria-label="Stopwatch"')).toBeLessThan(html.indexOf('aria-label="Timer"'))
     })
 
     it('respects a user-flipped provider order (rest first)', () => {
         mockDB = baseDB({ basicTimerBlockOrder: ['rest', 'stopwatch'] })
         const html = renderToStaticMarkup(<BasicTimer />)
-        expect(html.indexOf('aria-label="Rest timer"')).toBeLessThan(html.indexOf('aria-label="Stopwatch"'))
+        expect(html.indexOf('aria-label="Timer"')).toBeLessThan(html.indexOf('aria-label="Stopwatch"'))
     })
 })
 
@@ -155,21 +155,21 @@ describe('BasicTimer — reorder affordance and sheet wiring', () => {
     it('renders a ⋮ reorder button per block with its accessible label', () => {
         const html = renderToStaticMarkup(<BasicTimer />)
         expect(html).toContain('aria-label="Reorder ⏳ Stopwatch block"')
-        expect(html).toContain('aria-label="Reorder ⏱️ Rest Timer block"')
+        expect(html).toContain('aria-label="Reorder ⏱️ Timer block"')
         expect((html.match(/timer-module__menu/g) || []).length).toBe(2)
     })
 
     it('sheet renders Move up / Move down for a middle-positioned block', () => {
         const html = renderToStaticMarkup(
             <BasicTimerBlockActionsSheet
-                block={{ id: 'rest', label: '⏱️ Rest Timer' }}
+                block={{ id: 'rest', label: '⏱️ Timer' }}
                 isFirst={false}
                 isLast={false}
                 onClose={() => {}}
                 onMove={() => {}}
             />
         )
-        expect(html).toContain('⏱️ Rest Timer')
+        expect(html).toContain('⏱️ Timer')
         expect(html).toContain('↑ Move up')
         expect(html).toContain('↓ Move down')
         expect(html).not.toContain('disabled')
@@ -190,7 +190,7 @@ describe('BasicTimer — reorder affordance and sheet wiring', () => {
 
         const last = renderToStaticMarkup(
             <BasicTimerBlockActionsSheet
-                block={{ id: 'rest', label: '⏱️ Rest Timer' }}
+                block={{ id: 'rest', label: '⏱️ Timer' }}
                 isFirst={false}
                 isLast={true}
                 onClose={() => {}}

@@ -94,7 +94,7 @@ _Deliverable 2 of the Fable 5 architect session, 2026-07-10. Same format and rol
 - [ ] W28 · **candidate, unruled** · Data-layer phase guard (belt-and-suspenders follow-up to W27): reject an ineligible phase inside `logSession` (`db/index.jsx`) by comparing `sessionData.phase` against `highestUnlockedPhase(sessionCount)` before persisting, so even a direct Dexie/webhook write or a future bug can't record an unearned phase. Deliberately NOT bundled into W27 (UI-scoped) because it touches the logging path — near the frozen webhook contract (AGENTS.md rule 2), so it needs its own diagnostic. Also the natural home for self-healing a pre-W27 corrupted `currentPhase`. Decide whether the UI gate is sufficient before scoping.
 - [x] W18 · **ARCH** · Custom Claude skills shipped at the 4-skill hard cap: `combatos-conventions` (PR #25), then `pwa-offline-first` + `mobile-interaction-ux` + `personal-analytics-viz` (PR #27, 2026-07-17), all in `.agents/skills/`, facts derived from live code. → `prompts/W18-custom-skills.md`
 - [x] ✅ **Supabase backend (D7 — go)** — no longer a gated future migration: the foundation is **live in production** (magic-link auth + `profiles`/`sessions` + RLS, M1–M3, go-live 2026-07-21). The original free-tier-pause gate is handled by an external GitHub Action keep-alive (`.github/workflows/supabase-keepalive.yml`); the n8n stack remains an untouchable protected dependency. The app's write path still logs to the Google Sheets webhook — repointing that to Supabase is separate, unstarted work.
-- [ ] ⛔ **Audio-ducking bug** — gated on research prompt 3 results (Android audio focus / Media Session API). Reproducible, documented, not urgent.
+- [x] **Audio-ducking bug** — _Fixed in PR #112 (2026-12-06): the first-tap bell unlock now plays muted, so it no longer holds the audio session; no Media Session API needed. Original note:_ gated on research prompt 3 results (Android audio focus / Media Session API). Reproducible, documented, not urgent.
 - [ ] ⛔ **Hermes connector** — the notepad half of D4 is now ACTIVE as W23 (Phase 4.5, re-ruled 2026-07-12: tags+pin replaced 5-star). The connector half stays deferred: `exportChecklist()`/`exportNotes()`/the W23.5 full backup are its designed inputs, wired up in a later connector/integration phase (or via Personal-OS, whichever comes first).
 - [ ] ⛔ **Apex (second user) onboarding** — reframed by the 2026-07-20 rebuild ruling (decision #2): Apex is **not a sibling app** but a cartridge bundle inside this one app (`cartridges/apex-protocol-phase1.json`, shipped A5, assigned to the brother's Supabase profile). The remaining work is onboarding him, not kicking off a separate app. Historical "Project B" sequencing is in `archive/CHECKLIST.md`.
 - [ ] ⛔ **Sell-as-product** — parked by the developer; demand validation deliberately deferred. Nothing to do.
@@ -166,7 +166,7 @@ items at roughly 20 users, or if the app ever takes payments.
 ## Phase 7 — Developer-reported improvements (ACTIVE since 2026-09-30)
 Improvements the developer noticed in daily use, scoped one item per PR.
 
-- [ ] W34 · **IMPL**, then **REVIEW** · **Log a workout for a past day**: a "Logging for: Today ·
+- [x] W34 · _Merged in PR #107._ · **IMPL**, then **REVIEW** · **Log a workout for a past day**: a "Logging for: Today ·
       Yesterday · Pick a date" control above FINISH on Today, so a forgotten workout lands on the
       day it was done. Rulings (2026-09-30): chosen on Today, not in a separate Log-tab form (one
       logger, not two); window is today plus the previous 14 days, no future dates; no payload
@@ -202,7 +202,7 @@ Improvements the developer noticed in daily use, scoped one item per PR.
       Direction agreed with the developer: show a "no programme yet — your coach will assign one"
       state instead. Diagnostic must first establish whether anything else still depends on the
       legacy route (a live legacy draft always wins in `resolveTodaySurface` — keep that).
-- [ ] W38 · **IMPL**, then **REVIEW** · **Runs BEFORE W34** · **Install guidance**: the app is
+- [x] W38 · _Merged in PR #106._ · **IMPL**, then **REVIEW** · **Runs BEFORE W34** · **Install guidance**: the app is
       installable (live manifest, icons and service worker verified 2026-10-02) but never asks
       anyone to install, and iPhone has no automatic prompt at all. Adds a pure `installState`
       module and guidance shown only in browser tabs: an **Install app** button on Android (the
@@ -215,7 +215,7 @@ Improvements the developer noticed in daily use, scoped one item per PR.
       (Android installs said "FighterOS"); manifest gains `id: "/"` (must equal Chrome's derived id
       so existing installs survive) and a self-referencing `related_applications`. Blocking
       browser use was ruled out. → `prompts/W38-install-guidance.md`
-- [ ] W39 · **IMPL**, then **REVIEW** · after W38 and W34 · **In-app Guide (More › Guide)**: a
+- [x] W39 · _Merged in PR #108._ · **IMPL**, then **REVIEW** · after W38 and W34 · **In-app Guide (More › Guide)**: a
       bundled, offline, searchable guide — Start here · the app hub by hub · "How do I…" task
       articles · Troubleshooting · What's new. Research basis (2026-10-02): Nielsen Norman Group
       found swipe-through onboarding tours are skipped and do not improve task performance, and
@@ -225,14 +225,14 @@ Improvements the developer noticed in daily use, scoped one item per PR.
       derived from shipped code only. **Standing rule, lands in this PR:** any PR changing something
       a user can see updates its guide article and What's new in the same PR (`AGENTS.md` + PR
       template). → `prompts/W39-in-app-guide.md`
-- [ ] W40 · **IMPL**, then **REVIEW** · PWA risk gate (`AI-WORKFLOW.md` §8) · **"New version ready —
+- [x] W40 · _Merged in PR #109._ · **IMPL**, then **REVIEW** · PWA risk gate (`AI-WORKFLOW.md` §8) · **"New version ready —
       Restart" banner**: updates already reach installed apps with no reinstall (verified
       2026-10-02 — production served the W36 fix after #101 merged), but silently, and only after
       a full close and reopen. Switches to prompt-style updating: a banner offers Restart, never
       during an active workout, never a forced reload; long-open apps re-check on resume. The
       load-bearing risk is the transition from today's `autoUpdate` worker on every installed
       phone — the diagnostic must prove no device gets stuck. → `prompts/W40-update-ready-banner.md`
-- [ ] W42 · **IMPL** · adds one service-worker runtime cache route; registration, `registerType`
+- [x] W42 · _Merged in PR #113._ · **IMPL** · adds one service-worker runtime cache route; registration, `registerType`
       and the W40 update flow are untouched (`AI-WORKFLOW.md` §8) ·
       **Timer reliability in the gym**: (a) bells cached for offline via a `bell-audio` CacheFirst
       route with range-request support (not the precache: `<audio>` asks for byte ranges and Safari
@@ -240,14 +240,14 @@ Improvements the developer noticed in daily use, scoped one item per PR.
       wake lock is re-requested when the app becomes visible again while a timer still wants it
       (the phone drops it on hide). Follows the bell-ducking fix (PR #112, 2026-12-06). W41 is
       reserved (guide UK-English label conversion). No prompt file — scoped in-session 2026-12-09.
-- [ ] W43 · **IMPL** · **Rest timer keeps time in the background**: the Basic rest countdown took
+- [x] W43 · _Merged in PR #115._ · **IMPL** · **Rest timer keeps time in the background**: the Basic rest countdown took
       one second off per tick, so it froze whenever the phone suspended the app (switching to
       Spotify) and resumed from the same time. It now stores the end time while running
       (`utils/restCountdown.js`, pure + tested), re-checks on `visibilitychange`, and rings on
       return if the rest ended while away (a web app cannot ring while backgrounded). +15s/+30s no
       longer read a stale value. Public `cdTime`/`cdRunning` unchanged. No prompt file — scoped
       in-session 2026-12-12. A live status-bar timer (native Android) was discussed and NOT taken.
-- [ ] W44 · **IMPL** · **Louder round bell**: measured the old `bell.mp3` (ElevenLabs, developer's
+- [x] W44 · _Merged in PR #116._ · **IMPL** · **Louder round bell**: measured the old `bell.mp3` (ElevenLabs, developer's
       own) at −17.8 dB RMS, loud for only ~0.4 s, quieter than the interim bell, with 0.2 s of
       leading silence. Replaced by three strikes of the same sound 0.5 s apart, compressed and
       limited (−11.9 dB RMS, −1.2 dB peak, 2.0 s above −20 dB, no leading silence), encoded with
@@ -255,11 +255,14 @@ Improvements the developer noticed in daily use, scoped one item per PR.
       cache-first `bell-audio` route refetches it; the app deletes the old copy itself (`pruneBellCache`
       — Workbox expiration would not track pre-existing entries, verified in the prod build). Interim
       bell unchanged. Developer picked the sample by ear (`dev_files/bell-samples/`, local only).
-- [ ] W45 · **IMPL** · **Running colour on Timer › Basic**: Stopwatch and Rest cards are grey when
+- [x] W45 · _Merged in PR #116._ · **IMPL** · **Running colour on Timer › Basic**: Stopwatch and Rest cards are grey when
       ready, solid red while running, amber while paused (CSS only, keyed on the existing
       `data-state`). Developer ruling 2026-12-12: colour means RUN STATE, not purpose — the rest
       timer often times boxing rounds, so a purpose colour (green = rest) was rejected. Custom
       Rounds keeps its phase colours. Reverses W15.1's deliberately subtle running state.
+- [ ] W46 · **IMPL** · **"Rest Timer" renamed "Timer"** on Timer › Basic (label + aria-label + guide).
+      Developer ruling 2026-12-12: the card times anything (often boxing rounds), so the purpose
+      word goes, matching W45's run-state-only colour. Internal ids (`rest`, `cdTime`) unchanged.
 
 ---
 
