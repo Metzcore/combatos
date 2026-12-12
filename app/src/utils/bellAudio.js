@@ -71,3 +71,32 @@ export function ringBell(el) {
     }
     return Promise.resolve(playing)
 }
+
+/**
+ * Deletes bell files in the offline bell cache that are not the current ones
+ * (e.g. '/bell.mp3' once the app plays '/bell.mp3?v=2'). Does nothing if the
+ * cache does not exist yet. Never throws.
+ *
+ * @param {CacheStorage | undefined} cacheStorage  usually `caches`
+ * @param {string} cacheName
+ * @param {string[]} keep  current bell URLs, path + query ('/bell.mp3?v=2')
+ * @returns {Promise<string[]>} the URLs it deleted (path + query)
+ */
+export async function pruneBellCache(cacheStorage, cacheName, keep) {
+    try {
+        if (!cacheStorage || !(await cacheStorage.has(cacheName))) return []
+        const cache = await cacheStorage.open(cacheName)
+        const removed = []
+        for (const req of await cache.keys()) {
+            const u = new URL(req.url)
+            const key = u.pathname + u.search
+            if (!keep.includes(key)) {
+                await cache.delete(req)
+                removed.push(key)
+            }
+        }
+        return removed
+    } catch {
+        return []
+    }
+}

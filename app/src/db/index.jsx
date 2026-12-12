@@ -18,8 +18,15 @@ import Dexie from 'dexie'
 import { useState, useEffect, useRef, useCallback, createContext, useContext } from 'react'
 import useRoundsTimer from '../hooks/useRoundsTimer.js'
 import { normalizeBlockOrder, moveBlock } from '../utils/blockOrder.js'
-import { primeBell, ringBell } from '../utils/bellAudio.js'
+import { primeBell, ringBell, pruneBellCache } from '../utils/bellAudio.js'
 import { createWakeLockKeeper } from '../utils/wakeLockKeeper.js'
+
+// Timer bell files. Bump ?v= whenever a bell file changes: the service worker
+// serves bells cache-first ('bell-audio', vite.config.js), so a new file at an
+// unchanged URL would never reach phones that already cached the old one.
+// v=2 (2026-12-12): louder three-ring round bell.
+const BELL_URL = '/bell.mp3?v=2'
+const INTERIM_BELL_URL = '/bell-interim.mp3'
 import {
     REST_IDLE, restDisplaySeconds, restIsFinished, startRest, toggleRest, addRest,
 } from '../utils/restCountdown.js'
@@ -400,18 +407,20 @@ export function DBProvider({ children }) {
 
     // ── Preload bell audio once at provider mount ─────────────────────────────
     useEffect(() => {
-        audioRef.current = new Audio('/bell.mp3')
+        audioRef.current = new Audio(BELL_URL)
         audioRef.current.volume = 1.0
-        interimAudioRef.current = new Audio('/bell-interim.mp3')
+        interimAudioRef.current = new Audio(INTERIM_BELL_URL)
         interimAudioRef.current.volume = 1.0
 
         // Fill the offline bell cache (vite.config.js, 'bell-audio'). <audio>
         // only asks for byte ranges, which the service worker never caches,
         // so fetch each file once in full. Served from cache once it is there.
         if (typeof navigator !== 'undefined' && navigator.serviceWorker?.controller) {
-            for (const url of ['/bell.mp3', '/bell-interim.mp3']) {
+            for (const url of [BELL_URL, INTERIM_BELL_URL]) {
                 fetch(url).catch(() => { })
             }
+            // Drop copies of bell files the app no longer plays (old ?v=).
+            pruneBellCache(window.caches, 'bell-audio', [BELL_URL, INTERIM_BELL_URL])
         }
 
         // Unlock both bells on a tap so timers can ring them later. The unlock

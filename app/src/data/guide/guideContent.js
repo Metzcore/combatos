@@ -668,6 +668,18 @@ export const GUIDE_ARTICLES = [
 
     // ─────────────────────── What's new (newest first) ───────────────────────
     {
+        id: 'whatsnew-louder-bell',
+        section: 'new',
+        date: '2026-12-12',
+        title: 'A louder round bell',
+        summary: 'The end-of-round bell now rings three times and stays loud for longer.',
+        body: [
+            `It is the same bell sound, rung three times in a row, and it rings the moment the clock reaches zero. The part-way bell has not changed.`,
+        ],
+        related: ['hub-timer-rounds', 'hub-timer-basic'],
+        keywords: ['bell', 'louder', 'loud', 'hear', 'volume', 'new'],
+    },
+    {
         id: 'whatsnew-rest-timer-background',
         section: 'new',
         date: '2026-12-12',

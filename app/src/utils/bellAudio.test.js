@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { primeBell, ringBell } from './bellAudio.js'
+import { primeBell, ringBell, pruneBellCache } from './bellAudio.js'
 
 // A stand-in for HTMLAudioElement that records what was audible.
 function fakeAudio({ rejectPlay = false, throwPlay = false } = {}) {
@@ -87,5 +87,46 @@ describe('ringBell', () => {
 
     it('handles a missing element', async () => {
         await expect(ringBell(undefined)).resolves.toBeUndefined()
+    })
+})
+
+describe('pruneBellCache', () => {
+    const ORIGIN = 'https://train.example'
+    function fakeCaches(urls, { exists = true } = {}) {
+        let entries = urls.map(u => ({ url: ORIGIN + u }))
+        const cache = {
+            keys: async () => entries.slice(),
+            delete: async (req) => { entries = entries.filter(e => e !== req); return true },
+        }
+        return {
+            has: async () => exists,
+            open: async () => cache,
+            remaining: () => entries.map(e => e.url.slice(ORIGIN.length)),
+        }
+    }
+
+    it('removes the old round bell once a new version is current', async () => {
+        const cs = fakeCaches(['/bell.mp3', '/bell-interim.mp3', '/bell.mp3?v=2'])
+        const removed = await pruneBellCache(cs, 'bell-audio', ['/bell.mp3?v=2', '/bell-interim.mp3'])
+        expect(removed).toEqual(['/bell.mp3'])
+        expect(cs.remaining()).toEqual(['/bell-interim.mp3', '/bell.mp3?v=2'])
+    })
+
+    it('keeps everything when nothing is out of date', async () => {
+        const cs = fakeCaches(['/bell.mp3?v=2', '/bell-interim.mp3'])
+        await expect(pruneBellCache(cs, 'bell-audio', ['/bell.mp3?v=2', '/bell-interim.mp3'])).resolves.toEqual([])
+        expect(cs.remaining()).toHaveLength(2)
+    })
+
+    it('does not create or touch a cache that does not exist yet', async () => {
+        const cs = fakeCaches([], { exists: false })
+        cs.open = async () => { throw new Error('should not open') }
+        await expect(pruneBellCache(cs, 'bell-audio', ['/bell.mp3?v=2'])).resolves.toEqual([])
+    })
+
+    it('does nothing without Cache Storage, and never throws', async () => {
+        await expect(pruneBellCache(undefined, 'bell-audio', [])).resolves.toEqual([])
+        const broken = { has: async () => { throw new Error('denied') } }
+        await expect(pruneBellCache(broken, 'bell-audio', [])).resolves.toEqual([])
     })
 })

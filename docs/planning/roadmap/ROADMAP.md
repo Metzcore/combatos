@@ -247,6 +247,14 @@ Improvements the developer noticed in daily use, scoped one item per PR.
       return if the rest ended while away (a web app cannot ring while backgrounded). +15s/+30s no
       longer read a stale value. Public `cdTime`/`cdRunning` unchanged. No prompt file — scoped
       in-session 2026-12-12. A live status-bar timer (native Android) was discussed and NOT taken.
+- [ ] W44 · **IMPL** · **Louder round bell**: measured the old `bell.mp3` (ElevenLabs, developer's
+      own) at −17.8 dB RMS, loud for only ~0.4 s, quieter than the interim bell, with 0.2 s of
+      leading silence. Replaced by three strikes of the same sound 0.5 s apart, compressed and
+      limited (−11.9 dB RMS, −1.2 dB peak, 2.0 s above −20 dB, no leading silence), encoded with
+      Windows' Media Foundation MP3 encoder (128 kbps mono). Served as `/bell.mp3?v=2` so the
+      cache-first `bell-audio` route refetches it; the app deletes the old copy itself (`pruneBellCache`
+      — Workbox expiration would not track pre-existing entries, verified in the prod build). Interim
+      bell unchanged. Developer picked the sample by ear (`dev_files/bell-samples/`, local only).
 
 ---
 
