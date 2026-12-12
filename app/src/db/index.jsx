@@ -20,6 +20,9 @@ import useRoundsTimer from '../hooks/useRoundsTimer.js'
 import { normalizeBlockOrder, moveBlock } from '../utils/blockOrder.js'
 import { primeBell, ringBell } from '../utils/bellAudio.js'
 import { createWakeLockKeeper } from '../utils/wakeLockKeeper.js'
+import {
+    REST_IDLE, restDisplaySeconds, restIsFinished, startRest, toggleRest, addRest,
+} from '../utils/restCountdown.js'
 import { computeSessionCounts } from '../utils/phaseUnlock.js'
 import { trySyncQueue, enqueueSync, initSyncListeners } from '../sync/syncQueue.js'
 import { useAuth } from '../auth/AuthProvider.jsx'
@@ -390,6 +393,7 @@ export function DBProvider({ children }) {
     const swIntervalRef = useRef(null)
     const swStartRef = useRef(0)       // timestamp anchor for accurate elapsed ms
     const cdIntervalRef = useRef(null)
+    const restRef = useRef(REST_IDLE)  // rest countdown source of truth (end time / paused ms)
     const audioRef = useRef(null)
     const interimAudioRef = useRef(null)
     const wakeLockKeeperRef = useRef(null)
@@ -542,27 +546,44 @@ export function DBProvider({ children }) {
         return () => clearInterval(swIntervalRef.current)
     }, [swRunning]) // intentionally excludes swTime — anchor is set once on start
 
-    // ── Countdown interval — runs in provider, survives tab unmount ───────────
+    // ── Rest countdown — clock-driven, runs in provider, survives tab unmount ─
+    // restRef holds the source of truth (utils/restCountdown.js): the END time
+    // while running, so time keeps passing while the phone has the app frozen
+    // in the background. cdTime/cdRunning are the displayed copy.
+    const applyRest = useCallback((next) => {
+        restRef.current = next
+        setCdRunning(next.status === 'running')
+        setCdTime(restDisplaySeconds(next, Date.now()))
+    }, [])
+
     useEffect(() => {
-        if (cdRunning && cdTime > 0) {
-            requestWakeLock()
-            cdIntervalRef.current = setInterval(() => {
-                setCdTime(prev => {
-                    if (prev <= 1) {
-                        setCdRunning(false)
-                        triggerAlarm()
-                        if (!swRunning) releaseWakeLock()
-                        return 0
-                    }
-                    return prev - 1
-                })
-            }, 1000)
-        } else {
-            clearInterval(cdIntervalRef.current)
-            if (!cdRunning && !swRunning) releaseWakeLock()
+        if (!cdRunning) {
+            if (!swRunning) releaseWakeLock()
+            return undefined
         }
-        return () => clearInterval(cdIntervalRef.current)
-    }, [cdRunning, cdTime, triggerAlarm, swRunning])
+        requestWakeLock()
+        const tick = () => {
+            const now = Date.now()
+            const rest = restRef.current
+            if (restIsFinished(rest, now)) {
+                // Going idle first means a second tick (interval and
+                // visibilitychange together) cannot ring the bell twice.
+                applyRest(REST_IDLE)
+                triggerAlarm()
+                return
+            }
+            setCdTime(restDisplaySeconds(rest, now)) // no re-render unless the second changed
+        }
+        // On return from another app, catch up straight away: show the right
+        // time, or ring now if the rest ran out while the app was away.
+        const onVisibility = () => { if (document.visibilityState === 'visible') tick() }
+        cdIntervalRef.current = setInterval(tick, 250)
+        document.addEventListener('visibilitychange', onVisibility)
+        return () => {
+            clearInterval(cdIntervalRef.current)
+            document.removeEventListener('visibilitychange', onVisibility)
+        }
+    }, [cdRunning, swRunning, applyRest, triggerAlarm, requestWakeLock, releaseWakeLock])
 
     // ── Timer actions ─────────────────────────────────────────────────────────
 
@@ -576,25 +597,20 @@ export function DBProvider({ children }) {
     }, [])
 
     const startCountdown = useCallback((minutes) => {
-        setCdTime(Math.round(minutes * 60))
-        setCdRunning(true)
-    }, [])
+        applyRest(startRest(Math.round(minutes * 60) * 1000, Date.now()))
+    }, [applyRest])
 
     const toggleCountdown = useCallback(() => {
-        setCdRunning(prev => !prev)
-    }, [])
+        applyRest(toggleRest(restRef.current, Date.now()))
+    }, [applyRest])
 
     const cancelCountdown = useCallback(() => {
-        setCdRunning(false)
-        setCdTime(0)
-    }, [])
+        applyRest(REST_IDLE)
+    }, [applyRest])
 
     const addCountdownTime = useCallback((seconds) => {
-        setCdTime(prev => prev + seconds)
-        if (cdTime === 0) {
-            setCdRunning(true)
-        }
-    }, [cdTime])
+        applyRest(addRest(restRef.current, seconds * 1000, Date.now()))
+    }, [applyRest])
 
     // ── Active workout actions ────────────────────────────────────────────────
 

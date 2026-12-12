@@ -240,6 +240,13 @@ Improvements the developer noticed in daily use, scoped one item per PR.
       wake lock is re-requested when the app becomes visible again while a timer still wants it
       (the phone drops it on hide). Follows the bell-ducking fix (PR #112, 2026-12-06). W41 is
       reserved (guide UK-English label conversion). No prompt file — scoped in-session 2026-12-09.
+- [ ] W43 · **IMPL** · **Rest timer keeps time in the background**: the Basic rest countdown took
+      one second off per tick, so it froze whenever the phone suspended the app (switching to
+      Spotify) and resumed from the same time. It now stores the end time while running
+      (`utils/restCountdown.js`, pure + tested), re-checks on `visibilitychange`, and rings on
+      return if the rest ended while away (a web app cannot ring while backgrounded). +15s/+30s no
+      longer read a stale value. Public `cdTime`/`cdRunning` unchanged. No prompt file — scoped
+      in-session 2026-12-12. A live status-bar timer (native Android) was discussed and NOT taken.
 
 ---
 
