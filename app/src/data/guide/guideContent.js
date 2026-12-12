@@ -178,6 +178,7 @@ export const GUIDE_ARTICLES = [
             `The stopwatch counts up. Tap START or PAUSE, and RESET to clear it.`,
             `The rest timer counts down. Tap 60s, 90s, 2m or 3m to start it, then PAUSE, RESUME or CANCEL. Tap +15s or +30s to add time. When it reaches zero it rings and vibrates where your phone allows, and the card flashes.`,
             `Both timers keep running when you switch to another tab, and the screen stays awake while one is running on phones that allow it. Keep Combat OS open on screen while you time something.`,
+            `They also keep counting if you switch to another app. Your phone cannot ring the bell while Combat OS is in the background, so if the rest timer reaches zero while you are away, it rings and flashes as soon as you come back.`,
             `Tap ⋮ on a card to move it up or down. Combat OS remembers your order.`,
         ],
         keywords: ['timer', 'stopwatch', 'rest timer', 'countdown', 'alarm', 'basic'],
@@ -666,6 +667,18 @@ export const GUIDE_ARTICLES = [
     },
 
     // ─────────────────────── What's new (newest first) ───────────────────────
+    {
+        id: 'whatsnew-rest-timer-background',
+        section: 'new',
+        date: '2026-12-12',
+        title: 'The rest timer keeps counting in the background',
+        summary: 'Switch to another app and your rest keeps running.',
+        body: [
+            `The rest timer used to stop while you were in another app and carry on from the same time when you came back. Now it shows the time actually left. If your rest ended while you were away, the bell rings as soon as you come back.`,
+        ],
+        related: ['hub-timer-basic'],
+        keywords: ['rest timer', 'background', 'paused', 'switch app', 'new'],
+    },
     {
         id: 'whatsnew-timer-offline-awake',
         section: 'new',
