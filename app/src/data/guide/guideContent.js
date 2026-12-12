@@ -178,6 +178,7 @@ export const GUIDE_ARTICLES = [
             `The stopwatch counts up. Tap START or PAUSE, and RESET to clear it.`,
             `The rest timer counts down. Tap 60s, 90s, 2m or 3m to start it, then PAUSE, RESUME or CANCEL. Tap +15s or +30s to add time. When it reaches zero it rings and vibrates where your phone allows, and the card flashes.`,
             `Both timers keep running when you switch to another tab, and the screen stays awake while one is running on phones that allow it. Keep Combat OS open on screen while you time something.`,
+            `You can see a card's state from across the room. It is grey when ready, turns solid red while it is running and amber while it is paused. The colour only shows whether the clock is running, so use either timer for anything, such as a boxing round on the rest timer.`,
             `They also keep counting if you switch to another app. Your phone cannot ring the bell while Combat OS is in the background, so if the rest timer reaches zero while you are away, it rings and flashes as soon as you come back.`,
             `Tap ⋮ on a card to move it up or down. Combat OS remembers your order.`,
         ],
@@ -667,6 +668,18 @@ export const GUIDE_ARTICLES = [
     },
 
     // ─────────────────────── What's new (newest first) ───────────────────────
+    {
+        id: 'whatsnew-timer-running-colour',
+        section: 'new',
+        date: '2026-12-12',
+        title: 'See a running timer from across the room',
+        summary: 'The stopwatch and rest timer turn red while they run.',
+        body: [
+            `On Timer › Basic, a card is grey when ready, solid red while running and amber while paused. Custom Rounds keeps its own colours for work, rest and prep.`,
+        ],
+        related: ['hub-timer-basic'],
+        keywords: ['colour', 'color', 'red', 'running', 'distance', 'new'],
+    },
     {
         id: 'whatsnew-louder-bell',
         section: 'new',

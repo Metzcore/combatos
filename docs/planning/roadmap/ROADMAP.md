@@ -255,6 +255,11 @@ Improvements the developer noticed in daily use, scoped one item per PR.
       cache-first `bell-audio` route refetches it; the app deletes the old copy itself (`pruneBellCache`
       — Workbox expiration would not track pre-existing entries, verified in the prod build). Interim
       bell unchanged. Developer picked the sample by ear (`dev_files/bell-samples/`, local only).
+- [ ] W45 · **IMPL** · **Running colour on Timer › Basic**: Stopwatch and Rest cards are grey when
+      ready, solid red while running, amber while paused (CSS only, keyed on the existing
+      `data-state`). Developer ruling 2026-12-12: colour means RUN STATE, not purpose — the rest
+      timer often times boxing rounds, so a purpose colour (green = rest) was rejected. Custom
+      Rounds keeps its phase colours. Reverses W15.1's deliberately subtle running state.
 
 ---
 
