@@ -2385,6 +2385,73 @@ input[type="checkbox"] {
   }
 }
 
+/* ── Running colour: readable from across the gym (W45) ──
+   Developer ruling 2026-12-12: the Basic Stopwatch and Rest cards are used
+   for anything (a "rest" timer often times a boxing round), so colour means
+   RUN STATE, never purpose:
+     ready   → plain dark grey (unlit)
+     running → solid red, whichever card it is
+     paused  → solid amber
+   The cards already carry data-state (ready/running/paused). State text stays
+   as the non-colour cue (red/green colour blindness), and lit vs unlit is a
+   brightness difference anyone can see. Custom Rounds keeps its PHASE colours
+   (work/rest/prep), which describe what the phase is, not a label. */
+.timer-module--stopwatch,
+.timer-module--rest {
+  --tm-fill: color-mix(in srgb, var(--bg) 86%, white);
+  --tm-ink: color-mix(in srgb, white 62%, var(--bg));
+  --tm-edge: color-mix(in srgb, white 14%, var(--bg));
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.timer-module--stopwatch[data-state="running"],
+.timer-module--rest[data-state="running"] {
+  --tm-fill: color-mix(in srgb, var(--alert) 78%, black);
+  --tm-ink: #ffffff;
+  --tm-edge: color-mix(in srgb, var(--alert) 90%, white);
+}
+
+.timer-module--stopwatch[data-state="paused"],
+.timer-module--rest[data-state="paused"] {
+  --tm-fill: color-mix(in srgb, var(--warn) 88%, black);
+  --tm-ink: color-mix(in srgb, var(--warn) 14%, black);
+  --tm-edge: color-mix(in srgb, var(--warn) 90%, white);
+}
+
+/* Flat solid fill: the Strata gradient would dull a lit card. */
+.timer-module--stopwatch[data-state],
+.timer-module--rest[data-state] {
+  background: var(--tm-fill);
+  border-color: var(--tm-edge);
+  border-left-color: var(--tm-edge);
+}
+
+.timer-module--stopwatch[data-state] .timer-module__title,
+.timer-module--rest[data-state] .timer-module__title,
+.timer-module--stopwatch[data-state] .timer-module__menu,
+.timer-module--rest[data-state] .timer-module__menu,
+.timer-module--stopwatch[data-state] .timer-module__time,
+.timer-module--rest[data-state] .timer-module__time,
+.timer-module--stopwatch[data-state] .timer-module__state,
+.timer-module--rest[data-state] .timer-module__state {
+  color: var(--tm-ink);
+}
+
+.timer-module--stopwatch[data-state] .timer-module__state,
+.timer-module--rest[data-state] .timer-module__state {
+  border-color: color-mix(in srgb, var(--tm-ink) 50%, transparent);
+}
+
+/* Controls on a lit card: drawn in the card's own ink so they stay legible
+   on red or amber. Unlit cards keep their usual buttons and presets. */
+.timer-module--stopwatch:is([data-state="running"], [data-state="paused"]) :is(.btn-primary, .btn-secondary, .btn-ghost),
+.timer-module--rest:is([data-state="running"], [data-state="paused"]) :is(.btn-primary, .btn-secondary, .btn-ghost) {
+  background: color-mix(in srgb, black 16%, transparent);
+  color: var(--tm-ink);
+  border-color: color-mix(in srgb, var(--tm-ink) 55%, transparent);
+  box-shadow: none;
+}
+
 /* Timer-scoped keyboard focus: the global reset leaves buttons to the
    browser default; give every Timer control a clear token-colored ring. */
 .timer-hub button:focus-visible {

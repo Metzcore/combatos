@@ -87,6 +87,11 @@ export default defineConfig({
                     // into 206 range responses. A range response from the network
                     // is never cached, so the app fetches each bell once in full
                     // at startup to fill the cache (db/index.jsx, bell preload).
+                    // A changed bell gets a new ?v= in db/index.jsx (cache keys
+                    // include the query). The app deletes superseded copies
+                    // itself (pruneBellCache): Workbox's expiration plugin only
+                    // tracks entries it added, so it would never remove copies
+                    // cached before it existed.
                     {
                         urlPattern: ({ url }) => /^\/bell(-interim)?\.mp3$/.test(url.pathname),
                         handler: 'CacheFirst',
