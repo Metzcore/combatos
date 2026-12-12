@@ -20,6 +20,7 @@ import useRoundsTimer from '../hooks/useRoundsTimer.js'
 import { normalizeBlockOrder, moveBlock } from '../utils/blockOrder.js'
 import { primeBell, ringBell, pruneBellCache } from '../utils/bellAudio.js'
 import { createWakeLockKeeper } from '../utils/wakeLockKeeper.js'
+import { timerWantsWakeLock } from '../utils/wakeLock.js'
 
 // Timer bell files. Bump ?v= whenever a bell file changes: the service worker
 // serves bells cache-first ('bell-audio', vite.config.js), so a new file at an
@@ -495,10 +496,18 @@ export function DBProvider({ children }) {
     // ── Custom Rounds Timer ───────────────────────────────────────────────────
     const roundsTimer = useRoundsTimer({
         triggerMainAlarm: triggerAlarm,
-        triggerInterimAlarm: triggerInterimAlarm,
-        requestWakeLock,
-        releaseWakeLock
+        triggerInterimAlarm: triggerInterimAlarm
     })
+
+    // ── Screen wake lock: one owner for all three timers (W47) ───────────────
+    // Held exactly while any timer runs. Timers used to release it on their
+    // own stop, checking only some of the others, so stopping one could let
+    // the screen sleep while another still ran.
+    const wantsWakeLock = timerWantsWakeLock({ swRunning, cdRunning, roundsStatus: roundsTimer.status })
+    useEffect(() => {
+        if (wantsWakeLock) requestWakeLock()
+        else releaseWakeLock()
+    }, [wantsWakeLock, requestWakeLock, releaseWakeLock])
 
     const [savedRoundsSetups, setSavedRoundsSetups] = useState([])
 
@@ -542,7 +551,6 @@ export function DBProvider({ children }) {
     // ── Stopwatch interval — runs in provider, survives tab unmount ───────────
     useEffect(() => {
         if (swRunning) {
-            requestWakeLock()
             // Re-anchor start time against current swTime so pausing preserves progress
             swStartRef.current = Date.now() - swTime
             swIntervalRef.current = setInterval(() => {
@@ -550,7 +558,6 @@ export function DBProvider({ children }) {
             }, 10)
         } else {
             clearInterval(swIntervalRef.current)
-            if (!cdRunning) releaseWakeLock()
         }
         return () => clearInterval(swIntervalRef.current)
     }, [swRunning]) // intentionally excludes swTime — anchor is set once on start
@@ -566,11 +573,7 @@ export function DBProvider({ children }) {
     }, [])
 
     useEffect(() => {
-        if (!cdRunning) {
-            if (!swRunning) releaseWakeLock()
-            return undefined
-        }
-        requestWakeLock()
+        if (!cdRunning) return undefined
         const tick = () => {
             const now = Date.now()
             const rest = restRef.current
@@ -592,7 +595,7 @@ export function DBProvider({ children }) {
             clearInterval(cdIntervalRef.current)
             document.removeEventListener('visibilitychange', onVisibility)
         }
-    }, [cdRunning, swRunning, applyRest, triggerAlarm, requestWakeLock, releaseWakeLock])
+    }, [cdRunning, applyRest, triggerAlarm])
 
     // ── Timer actions ─────────────────────────────────────────────────────────
 

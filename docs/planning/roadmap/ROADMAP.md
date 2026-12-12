@@ -263,6 +263,21 @@ Improvements the developer noticed in daily use, scoped one item per PR.
 - [ ] W46 · **IMPL** · **"Rest Timer" renamed "Timer"** on Timer › Basic (label + aria-label + guide).
       Developer ruling 2026-12-12: the card times anything (often boxing rounds), so the purpose
       word goes, matching W45's run-state-only colour. Internal ids (`rest`, `cdTime`) unchanged.
+- [ ] W47 · **IMPL** · **One owner for the screen wake lock**: each timer released the lock
+      when it stopped, checking only some of the others (stopwatch → countdown only; countdown →
+      stopwatch only; Custom Rounds pause/reset/finish → none), so stopping one timer could let
+      the screen sleep while another still ran. Now one effect in `DBProvider` holds the lock
+      exactly while `timerWantsWakeLock()` (`utils/wakeLock.js`, pure + tested) says any timer is
+      running; `useRoundsTimer` no longer touches the lock. `wakeLockKeeper` internals unchanged.
+      What's new entry. Plan approved 2026-12-12; no prompt file — scoped in-session.
+- [ ] W48 · **IMPL** · **Timer state out of the big DB context** (performance, no visible
+      change): timer state and the rounds hook live in `DBProvider`, whose value is a fresh object
+      every render, so every stopwatch tick (10 ms) and rounds tick (100 ms) redraws all 16
+      `useDB()` users, including `AppShell`. Move them into a nested `TimerProvider` with a
+      Controls context and a Clock context, read through `useTimer()`; display state updates only
+      when the shown value changes. Developer rulings 2026-12-12: timer fields leave `useDB()` (the
+      three readers move to `useTimer()`, same names); stopwatch hundredths stay, in a small
+      readout component. Prompt: `prompts/W48-timer-context-split.md`. After W47.
 
 ---
 
