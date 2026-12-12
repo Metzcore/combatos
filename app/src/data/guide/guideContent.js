@@ -669,6 +669,18 @@ export const GUIDE_ARTICLES = [
 
     // ─────────────────────── What's new (newest first) ───────────────────────
     {
+        id: 'whatsnew-timer-wake-lock',
+        section: 'new',
+        date: '2026-12-12',
+        title: 'The screen stays awake while any timer runs',
+        summary: 'Stopping one timer no longer lets the screen go dark while another is still running.',
+        body: [
+            `If you ran two timers at once, for example Custom Rounds and the Stopwatch, stopping one could let the screen go dark while the other was still running. Now the screen stays awake until every timer has stopped or paused.`,
+        ],
+        related: ['hub-timer-rounds', 'hub-timer-basic'],
+        keywords: ['screen', 'awake', 'sleep', 'dark', 'stopwatch', 'rounds', 'new'],
+    },
+    {
         id: 'whatsnew-timer-renamed',
         section: 'new',
         date: '2026-12-12',

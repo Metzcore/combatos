@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 
-export default function useRoundsTimer({ triggerMainAlarm, triggerInterimAlarm, requestWakeLock, releaseWakeLock }) {
+// The screen wake lock is not handled here: DBProvider holds it while any
+// timer runs, using `status` (W47).
+export default function useRoundsTimer({ triggerMainAlarm, triggerInterimAlarm }) {
     const [config, setConfig] = useState({
         prep: 10,
         round: 180,
@@ -74,11 +76,10 @@ export default function useRoundsTimer({ triggerMainAlarm, triggerInterimAlarm, 
 
         if (s.status === 'done') {
             setTimeRemaining(0);
-            releaseWakeLock();
         } else {
             setTimeRemaining(Math.max(0, s.phaseEndTime - Date.now()));
         }
-    }, [releaseWakeLock]);
+    }, []);
 
     const tick = useCallback(() => {
         const s = stateRef.current;
@@ -120,8 +121,6 @@ export default function useRoundsTimer({ triggerMainAlarm, triggerInterimAlarm, 
         const s = stateRef.current;
         if (s.status === 'running') return;
 
-        requestWakeLock();
-        
         if (s.status === 'idle') {
             s.phase = s.config.prep > 0 ? 'prep' : 'work';
             s.currentRound = 1;
@@ -142,7 +141,7 @@ export default function useRoundsTimer({ triggerMainAlarm, triggerInterimAlarm, 
         setCurrentRound(s.currentRound);
         setNextInterimTarget(s.nextInterimTargetSecs);
         setTimeRemaining(Math.max(0, s.phaseEndTime - Date.now()));
-    }, [requestWakeLock]);
+    }, []);
 
     const pause = useCallback(() => {
         const s = stateRef.current;
@@ -151,8 +150,7 @@ export default function useRoundsTimer({ triggerMainAlarm, triggerInterimAlarm, 
         s.status = 'paused';
         s.pauseTimeLeft = Math.max(0, s.phaseEndTime - Date.now());
         setStatus('paused');
-        releaseWakeLock();
-    }, [releaseWakeLock]);
+    }, []);
 
     const reset = useCallback(() => {
         const s = stateRef.current;
@@ -167,8 +165,7 @@ export default function useRoundsTimer({ triggerMainAlarm, triggerInterimAlarm, 
         setCurrentRound(s.currentRound);
         setNextInterimTarget(s.nextInterimTargetSecs);
         setTimeRemaining(s.phase === 'prep' ? s.config.prep * 1000 : s.config.round * 1000);
-        releaseWakeLock();
-    }, [releaseWakeLock]);
+    }, []);
 
     const loadSetup = useCallback((setup) => {
         reset();
