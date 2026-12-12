@@ -18,7 +18,7 @@ function formatCountdown(sec) {
 
 const BLOCK_LABELS = {
     stopwatch: '⏳ Stopwatch',
-    rest: '⏱️ Rest Timer'
+    rest: '⏱️ Timer'
 }
 
 // Explicit textual state grammar (W15.1): the cue is never colour alone.
@@ -97,7 +97,7 @@ export default function BasicTimer() {
                 key={id}
                 className={`timer-module timer-module--rest${alertState === 'main' ? ' timer-alert-main' : ''}`}
                 data-state={cdState}
-                aria-label="Rest timer"
+                aria-label="Timer"
             >
                 <header className="timer-module__head">
                     <span className="timer-module__title">{BLOCK_LABELS.rest}</span>
@@ -149,7 +149,7 @@ export default function BasicTimer() {
                 (basicTimerBlockOrder). Block id as the React key keeps card
                 identity across reorders. Scope truth-up vs the original W15
                 prompt: post-W20 the Rounds timer is a separate top tab, not a
-                stackable block — only Stopwatch/Rest Timer reorder here. */}
+                stackable block — only Stopwatch/Timer reorder here. */}
             {basicTimerBlockOrder.map((id) => renderBlock(id))}
 
             <BasicTimerBlockActionsSheet
