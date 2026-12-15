@@ -16,9 +16,10 @@
  *    finding against the first attempt) always wins, so a legacy draft
  *    started before this account ever had a cartridge is never orphaned.
  * 2. Otherwise, utils/todayRoute.js's `resolveTodayRoute` decides between
- *    the interactive cartridge Today, a Library nudge, an account-state
- *    panel (loading/offline/error/update-required), or the legacy HUD for
- *    an account with no cartridge access at all.
+ *    the interactive cartridge Today, a Library nudge, or an account-state
+ *    panel (loading/offline/error/update-required, or W37's "no programme
+ *    yet" for an account with no programme assigned). The legacy HUD is
+ *    never an idle fallback any more.
  */
 import { useCallback, useState } from 'react'
 import { useDB } from '../db/index.jsx'
@@ -175,7 +176,7 @@ export default function TodayRouter({ onOpenLibrary, onOpenGuide }) {
         return (
             <div className="app"><main className="content">
                 <ProgramStatusPanel title="Update Combat OS to run this program">
-                    Your active program needs a newer version of the app.
+                    Your program needs a newer version of the app.
                 </ProgramStatusPanel>
             </main></div>
         )
@@ -190,6 +191,17 @@ export default function TodayRouter({ onOpenLibrary, onOpenGuide }) {
         )
     }
 
-    // surface === 'legacy' — a legacy-only account with no cartridge access at all.
-    return <HUD />
+    // surface === 'no-programme' (W37) — nothing assigned to this account yet.
+    // Never the legacy HUD: that ran the developer's own original programme.
+    return (
+        <div className="app"><main className="content">
+            <ProgramStatusPanel
+                title="No program yet"
+                action={offline ? null : refresh}
+                actionLabel="Check again"
+            >
+                Your coach will assign one. When they do, it shows up here.
+            </ProgramStatusPanel>
+        </main></div>
+    )
 }

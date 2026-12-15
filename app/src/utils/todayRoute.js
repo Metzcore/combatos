@@ -6,8 +6,10 @@
  * inventing a new state machine. Never used to decide whether an in-flight
  * DRAFT should resume (that is draftPhase/continueDraft/draftIssue, always
  * checked separately and first by the caller) — this only decides which
- * IDLE surface an account sees: the legacy HUD, a Library nudge, an
- * account-state panel, or the interactive cartridge Today.
+ * IDLE surface an account sees: a Library nudge, an account-state panel
+ * (including W37's "no programme yet"), or the interactive cartridge Today.
+ * The legacy HUD is reachable only through a live legacy draft
+ * (`resolveTodaySurface`'s 'legacy-draft'), never as an idle fallback.
  *
  * Deliberately does NOT accept `activeDraftKind` — a corrective-pass finding
  * against the first attempt was routing off that field's default value
@@ -26,7 +28,7 @@
  * @param {unknown} args.error
  * @param {object|null} args.activeCartridge
  * @param {Array} args.availableCartridges
- * @returns {'loading'|'offline-empty'|'error'|'update-required'|'choose-program'|'cartridge'|'legacy'|'indeterminate'}
+ * @returns {'loading'|'offline-empty'|'error'|'update-required'|'choose-program'|'cartridge'|'no-programme'|'indeterminate'}
  */
 export function resolveTodayRoute({
     loading,
@@ -42,12 +44,10 @@ export function resolveTodayRoute({
         if (offline) return 'offline-empty'
         if (error) return 'error'
         // A7b corrective pass: no snapshot, not loading/offline/error — this
-        // is a genuinely UNKNOWN/unreadable state, not a legacy-only
-        // account. Silently guessing 'legacy' here would be indistinguishable
-        // from "this account has no program access at all" (the real
-        // meaning of the 'legacy' branch below) and could route a
-        // cartridge-owning account to the wrong surface on a transient
-        // resolution gap. The caller shows an explicit safe/issue state
+        // is a genuinely UNKNOWN/unreadable state, not an account with no
+        // programme. Guessing 'no-programme' here would tell a
+        // cartridge-owning account "your coach has not assigned one" on a
+        // transient resolution gap. The caller shows an explicit safe/issue state
         // instead — never a guessed workout.
         return 'indeterminate'
     }
@@ -57,7 +57,16 @@ export function resolveTodayRoute({
 
     const hasAvailable = Array.isArray(availableCartridges) && availableCartridges.length > 0
     if (hasAvailable) return 'choose-program' // assigned programs exist, none activated yet
-    return 'legacy' // never had any program access — a legacy-only account
+
+    // W37: assigned programmes exist, but this build recognises none of them
+    // Library shows 'update-required' for this account too.
+    const hasAssigned = Array.isArray(snapshot.availableIds) && snapshot.availableIds.length > 0
+    if (hasAssigned) return 'update-required'
+
+    // W37: no programme assigned at all. This used to return 'legacy' and
+    // mount the pre-cartridge HUD, which ran the developer's own original
+    // programme for any new account. Now an explicit "no programme yet" state.
+    return 'no-programme'
 }
 
 /**

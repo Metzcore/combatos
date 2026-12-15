@@ -2,8 +2,9 @@
  * TrainHub.jsx — slot-1 hub wrapper (W20).
  *
  * A10/A7b gives Train three distinct jobs:
- * - Today: TodayRouter picks between the interactive cartridge Today and
- *   the legacy HUD per-account (utils/todayRoute.js) — see TodayRouter.jsx.
+ * - Today: TodayRouter picks the interactive cartridge Today or an
+ *   account-state panel per account (utils/todayRoute.js); the legacy HUD
+ *   only resumes a live legacy draft — see TodayRouter.jsx.
  * - Plan: read-only orientation around the confirmed active cartridge.
  * - Library: assigned programs and confirmed activation.
  *

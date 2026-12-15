@@ -82,10 +82,10 @@ export const GUIDE_ARTICLES = [
             `Tap Plan at the top to see your active programme. Tap a day to open it.`,
             `Tap Library at the top to see every programme available to you.`,
             `If Today says "Choose an active program", tap Open Library, tap a programme, tap Use this program, then tap Make active.`,
-            `If Library says "No programs available", your coach has not made a programme available to you yet. Tell your coach.`,
+            `If Today or Plan says "No program yet", or Library says "No programs available", your coach has not assigned you a programme yet. Tell your coach. Once they have, tap Check again, or open Combat OS again.`,
         ],
         related: ['hub-train-plan', 'hub-train-library'],
-        keywords: ['program', 'programme', 'plan', 'coach', 'active program', 'library', 'choose', 'switch'],
+        keywords: ['program', 'programme', 'plan', 'coach', 'active program', 'library', 'choose', 'switch', 'no program yet', 'no programme', 'assign'],
     },
     {
         id: 'start-first-workout',
@@ -668,6 +668,18 @@ export const GUIDE_ARTICLES = [
     },
 
     // ─────────────────────── What's new (newest first) ───────────────────────
+    {
+        id: 'whatsnew-no-programme',
+        section: 'new',
+        date: '2026-12-15',
+        title: 'A clear message when you have no programme yet',
+        summary: 'Today and Plan now say "No program yet" until your coach assigns you a programme.',
+        body: [
+            `Before, an account with no programme saw an old workout on Today that was not meant for it. Now Today and Plan say "No program yet" and nothing is logged until your coach assigns you a programme. Tap Check again once they have.`,
+        ],
+        related: ['start-program'],
+        keywords: ['no program', 'no programme', 'coach', 'assign', 'today', 'plan', 'new'],
+    },
     {
         id: 'whatsnew-timer-wake-lock',
         section: 'new',

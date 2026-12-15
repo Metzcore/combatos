@@ -19,6 +19,11 @@ export function getCartridgePlanState({
     }
 
     if (snapshot.activeId && !activeCartridge) return 'update-required'
+    // W37: nothing assigned at all — "Choose an active program" would send
+    // the user to an empty Library.
+    if (!snapshot.activeId && (!Array.isArray(snapshot.availableIds) || snapshot.availableIds.length === 0)) {
+        return 'no-programme'
+    }
     if (!snapshot.activeId) return 'no-active'
     return 'ready'
 }

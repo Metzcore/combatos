@@ -54,12 +54,43 @@ describe('resolveTodayRoute', () => {
         })).toBe('choose-program')
     })
 
-    it('no active id, zero available cartridges ever — a legacy-only account', () => {
+    it('W37: no active id, nothing assigned — no-programme, never the legacy HUD', () => {
         expect(resolveTodayRoute({
             ...base,
             snapshot: { activeId: null, availableIds: [] },
             availableCartridges: [],
-        })).toBe('legacy')
+        })).toBe('no-programme')
+    })
+
+    it('W37: nothing assigned, read from the offline cache — still no-programme', () => {
+        expect(resolveTodayRoute({
+            ...base,
+            offline: true,
+            error: new Error('Failed to fetch'),
+            snapshot: { activeId: null, availableIds: [] },
+        })).toBe('no-programme')
+    })
+
+    it('W37: programmes assigned but none known to this build — update-required, not no-programme', () => {
+        expect(resolveTodayRoute({
+            ...base,
+            snapshot: { activeId: null, availableIds: ['future-program'] },
+            availableCartridges: [],
+        })).toBe('update-required')
+    })
+
+    it('never returns legacy for any account state', () => {
+        const snapshots = [
+            null,
+            { activeId: null, availableIds: [] },
+            { activeId: null, availableIds: ['combatos-operator-2026'] },
+            { activeId: 'combatos-operator-2026', availableIds: ['combatos-operator-2026'] },
+        ]
+        for (const snapshot of snapshots) {
+            for (const flags of [{}, { loading: true }, { offline: true }, { error: new Error('x') }]) {
+                expect(resolveTodayRoute({ ...base, ...flags, snapshot })).not.toBe('legacy')
+            }
+        }
     })
 })
 
@@ -101,11 +132,19 @@ describe('resolveTodaySurface', () => {
             availableCartridges: [{ cartridgeId: 'combatos-operator-2026' }],
         })).toBe('choose-program')
     })
-    it('no draft × legacy-only account', () => {
+    it('no draft × no programme assigned (W37)', () => {
         expect(resolveTodaySurface({
             ...surfaceBase,
             snapshot: { activeId: null, availableIds: [] },
-        })).toBe('legacy')
+        })).toBe('no-programme')
+    })
+    it('W37: a meaningful legacy draft still wins for an account with no programme', () => {
+        expect(resolveTodaySurface({
+            ...surfaceBase,
+            activeDraftKind: 'legacy',
+            isLegacyDraftMeaningful: true,
+            snapshot: { activeId: null, availableIds: [] },
+        })).toBe('legacy-draft')
     })
     it('no draft × cartridge (healthy account-level route, nothing extra to protect)', () => {
         expect(resolveTodaySurface({
