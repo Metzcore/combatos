@@ -1,16 +1,13 @@
 ## Current state (one line)
-Combat OS `main` at `7ae872c`: timer/audio work W42–W45 merged and checked on the developer's
-phone; W46 ("Rest Timer" → "Timer") open as PR #118. `CombatOS-Onboarding` unpushed-commits
-status not re-checked since 2026-09-29.
+Combat OS `main` at `fa699a4`: W46, W47, W48 and W37 merged (#118, #120–#122); no PRs open.
+Production deploy not checked on the dashboard. `CombatOS-Onboarding` unpushed-commits status not
+re-checked since 2026-09-29.
 
 ## Pending
-- [ ] **Merge PR #118** (W46 rename + roadmap ticks).
-- [ ] **Timer speed work (plan first, it touches DBProvider).** The single big context makes
-      everything that uses `useDB` redraw on each stopwatch tick (10 ms) and each rounds tick
-      (100 ms). Split the timer state into its own context and update the display about every
-      250 ms. Same PR: stopping the stopwatch calls `releaseWakeLock` while only `!cdRunning` is
-      checked, so a running rounds timer loses the wake lock.
-- [ ] **W37** before the next client is onboarded.
+- [ ] **Phone checks after merge:** W47 (run Custom Rounds and the Stopwatch, stop one, the screen
+      stays awake), W48 (timers look and feel unchanged), W37 (the account with no programme shows
+      "No program yet" on Today and Plan; use a separate device or browser profile, per D15).
+- [ ] **Unused account:** delete it (developer action), after the W37 check if it's used for that.
 - [ ] **Carried from 2026-09-29, not re-verified:**
       - `VITE_DEV_PASSWORD` refresh.
       - On-device sign-out check (`scope: 'local'`).
@@ -19,8 +16,7 @@ status not re-checked since 2026-09-29.
       - Track B: push local `main`, `AUTOMATION_API_KEY` match, `/api/admin/*` rate limit,
         Cloudflare Access deferred.
       - Housekeeping: rotate the Supabase dev password, remove `Fight-Camp-kimi-trial`.
-- [ ] Optional: rebalance or replace the interim bell (−14.8 dB RMS, now well under the main
-      bell). Not approved.
+- [ ] Optional: rebalance or replace the interim bell (−14.8 dB RMS). Not approved.
 
 ## Known auth behaviour (measured 2026-09-29 — do not re-derive)
 - A **password change revokes every other session** (8 → 1 in a controlled test). A developer

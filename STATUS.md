@@ -1,24 +1,20 @@
 # STATUS
-_Last updated: 2026-12-12 · Timer + audio polish (feature work)_
+_Last updated: 2026-12-15 · Timer performance + W37 (feature work)_
 
 ## Last session
-Six timer and audio fixes shipped, PRs #112–#117. The bell no longer turns down Spotify or YouTube
-Music when the app opens. Bells ring offline, and the screen stays awake after switching apps
-(W42). The countdown keeps real time while the app is in the background (W43). The round bell is a
-louder three-ring version (W44). The Basic timer cards turn solid red while running and amber when
-paused, so you can read them from across the gym (W45). The developer checked W44 and W45 on their
-phone after merging.
-
-"Rest Timer" is renamed "Timer" (W46, PR #118, open). The roadmap was also brought up to date:
-W34, W38–W40 and W42–W45 are now ticked off.
+Four PRs merged. "Rest Timer" is now "Timer" (W46, #118). Stopping one timer no longer lets the
+screen sleep while another runs (W47, #120). Timer state moved out of the big DB context, so a
+running timer no longer redraws the whole app: 800 redraws a second down to 0 (W48, #121). An
+account with no programme now sees "No program yet" on Today and Plan, not the developer's own
+original programme (W37, #122).
 
 ## Current focus
-`main` is at `7ae872c`. PR #118 is open, with tests (1,422) and the build passing.
+`main` is at `fa699a4`, with tests (1,439) and the build passing. Nothing is open. W47, W48 and
+W37 still need checking on a phone.
 
 ## Up next
-1. Merge PR #118 (the Timer rename)
-2. Timer speed work: write a plan first. While a timer runs, about 16 parts of the app redraw up
-   to 100 times a second. This also covers the wake-lock bug.
-3. W37: accounts with no programme assigned. Do this before the next client is onboarded.
-4. Update `VITE_DEV_PASSWORD`; the dev sign-in button is still broken
-5. W32: change password while signed in
+1. Phone checks: W47 (two timers, stop one, screen stays awake), W48 (timers feel the same), W37
+   (sign in to the account with no programme on a separate phone or browser profile)
+2. Delete the unused account (no programme, no sessions), or keep it for the W37 check first
+3. Update `VITE_DEV_PASSWORD`; the dev sign-in button is still broken
+4. W32: change password while signed in
