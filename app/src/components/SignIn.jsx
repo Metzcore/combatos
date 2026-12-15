@@ -77,8 +77,11 @@ export default function SignIn() {
 
     // ── Dev-only password bypass (localhost + agent browser testing) ──
     // Kept deliberately at W31: it is how a coding agent drives the app in a
-    // browser without a human typing credentials. The creds live in gitignored
-    // app/.env.local (VITE_DEV_EMAIL / VITE_DEV_PASSWORD). The whole block is
+    // browser without a human typing credentials. Agents should use the local
+    // Supabase stack (`npm run dev:local`): its committed app/.env.localstack
+    // points at seeded test accounts on 127.0.0.1, never production — see
+    // docs/engineering/LOCAL-SUPABASE.md. Plain `npm run dev` reads the
+    // gitignored app/.env.local (VITE_DEV_EMAIL / VITE_DEV_PASSWORD). The whole block is
     // guarded by import.meta.env.DEV, so `vite build` (DEV=false) strips it
     // from the production bundle — and the VITE_DEV_* vars aren't set in the
     // Cloudflare build env either.
@@ -86,7 +89,7 @@ export default function SignIn() {
         const devEmail = import.meta.env.VITE_DEV_EMAIL
         const devPassword = import.meta.env.VITE_DEV_PASSWORD
         if (!devEmail || !devPassword) {
-            setDevError('Set VITE_DEV_EMAIL / VITE_DEV_PASSWORD in app/.env.local')
+            setDevError('Set VITE_DEV_EMAIL / VITE_DEV_PASSWORD (app/.env.localstack for the local stack, app/.env.local otherwise)')
             return
         }
         setDevError('')
@@ -321,7 +324,7 @@ export default function SignIn() {
                                 cursor: 'pointer',
                             }}
                         >
-                            ⚡ Dev sign-in (use .env.local creds)
+                            ⚡ Dev sign-in ({import.meta.env.MODE === 'localstack' ? 'local stack' : '.env.local creds'})
                         </button>
                         {devError && (
                             <p style={{ color: 'var(--alert)', fontSize: '0.8rem', marginTop: '0.6rem' }}>
