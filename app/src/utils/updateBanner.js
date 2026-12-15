@@ -33,6 +33,22 @@ export function isWorkoutActive({
 } = {}) {
     if (draftPhase === 'hydrating') return true
     if (liveRow && isStateMeaningful(liveRow.state?.kind, liveRow.state?.fields)) return true
+    return anyTimerActive({ swRunning, swTime, cdRunning, cdTime, roundsStatus })
+}
+
+/**
+ * The timer half of isWorkoutActive: true when the stopwatch, the countdown
+ * or the rounds timer is not idle. TimerProvider (W48) works this out once,
+ * so AppShell can read a flag that changes only on start/stop/reset instead
+ * of the ticking times.
+ */
+export function anyTimerActive({
+    swRunning = false,
+    swTime = 0,
+    cdRunning = false,
+    cdTime = 0,
+    roundsStatus = 'idle',
+} = {}) {
     if (swRunning || swTime > 0) return true
     if (cdRunning || cdTime > 0) return true
     if (roundsStatus && roundsStatus !== 'idle') return true

@@ -4,7 +4,7 @@
  */
 import { describe, it, expect } from 'vitest'
 import {
-    isWorkoutActive, resolveBanner, shouldCheckForUpdate,
+    isWorkoutActive, anyTimerActive, resolveBanner, shouldCheckForUpdate,
     CHECK_MIN_INTERVAL_MS,
 } from './updateBanner.js'
 
@@ -116,5 +116,29 @@ describe('shouldCheckForUpdate', () => {
 
     it('does not check without a usable "now"', () => {
         expect(shouldCheckForUpdate({ lastCheckAt: t0, now: NaN, online: true })).toBe(false)
+    })
+})
+
+describe('anyTimerActive (W48)', () => {
+    it('is false when every timer is idle', () => {
+        expect(anyTimerActive()).toBe(false)
+        expect(anyTimerActive({ swTime: 0, cdTime: 0, roundsStatus: 'idle' })).toBe(false)
+    })
+
+    it('is true while a timer runs or holds time', () => {
+        expect(anyTimerActive({ swRunning: true })).toBe(true)
+        expect(anyTimerActive({ swTime: 1 })).toBe(true)
+        expect(anyTimerActive({ cdRunning: true })).toBe(true)
+        expect(anyTimerActive({ cdTime: 30 })).toBe(true)
+        for (const roundsStatus of ['running', 'paused', 'done']) {
+            expect(anyTimerActive({ roundsStatus })).toBe(true)
+        }
+    })
+
+    it('matches the timer half of isWorkoutActive', () => {
+        const cases = [{}, { swTime: 5 }, { cdRunning: true }, { roundsStatus: 'paused' }]
+        for (const timers of cases) {
+            expect(isWorkoutActive(timers)).toBe(anyTimerActive(timers))
+        }
     })
 })
