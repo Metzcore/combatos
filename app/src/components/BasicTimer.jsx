@@ -1,20 +1,7 @@
 import { useState } from 'react'
-import { useDB } from '../db/index.jsx'
+import { useTimerControls } from '../db/index.jsx'
 import BasicTimerBlockActionsSheet from './BasicTimerBlockActionsSheet.jsx'
-
-function formatTime(ms) {
-    const totalSeconds = Math.floor(ms / 1000)
-    const m = Math.floor(totalSeconds / 60)
-    const s = totalSeconds % 60
-    const msParts = Math.floor((ms % 1000) / 10)
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}.${msParts.toString().padStart(2, '0')}`
-}
-
-function formatCountdown(sec) {
-    const m = Math.floor(sec / 60)
-    const s = sec % 60
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
-}
+import { StopwatchReadout, CountdownReadout } from './TimerReadouts.jsx'
 
 const BLOCK_LABELS = {
     stopwatch: '⏳ Stopwatch',
@@ -30,16 +17,18 @@ const STATE_TEXT = {
 }
 
 export default function BasicTimer() {
+    // W48: Controls only — this screen redraws when a timer starts, stops or
+    // pauses. The ticking numbers are the readouts' job.
     const {
-        swTime, swRunning, toggleStopwatch, resetStopwatch,
-        cdTime, cdRunning, startCountdown, toggleCountdown, cancelCountdown, addCountdownTime,
+        swRunning, swStarted, toggleStopwatch, resetStopwatch,
+        cdRunning, cdStarted, startCountdown, toggleCountdown, cancelCountdown, addCountdownTime,
         alertState,
         basicTimerBlockOrder, moveBasicTimerBlock
-    } = useDB()
+    } = useTimerControls()
 
     // Which block's ⋮ sheet is open. Transient sheet state only — same
     // tab-local idiom as Checklist.jsx. The timers themselves tick in
-    // DBProvider; nothing here holds timer or user-typed state.
+    // TimerProvider; nothing here holds timer or user-typed state.
     const [actionsBlockId, setActionsBlockId] = useState(null)
 
     // ⋮ affordance in the module head. The class stretches the tap area to
@@ -57,7 +46,7 @@ export default function BasicTimer() {
 
     const renderBlock = (id) => {
         if (id === 'stopwatch') {
-            const swState = swRunning ? 'running' : swTime > 0 ? 'paused' : 'ready'
+            const swState = swRunning ? 'running' : swStarted ? 'paused' : 'ready'
             return (
                 <section
                     key={id}
@@ -71,7 +60,7 @@ export default function BasicTimer() {
                         {blockMenuButton(id)}
                     </header>
                     <div className="timer-module__time">
-                        {formatTime(swTime)}
+                        <StopwatchReadout />
                     </div>
                     <div className="actions-bar">
                         <button className="btn-primary timer-btn timer-btn--stopwatch" onClick={toggleStopwatch}>
@@ -86,12 +75,12 @@ export default function BasicTimer() {
         }
 
         // id === 'rest'
-        const cdState = cdRunning ? 'running' : cdTime > 0 ? 'paused' : 'ready'
+        const cdState = cdRunning ? 'running' : cdStarted ? 'paused' : 'ready'
         return (
             // W15.1 corrective pass (§5 finding 7): the provider's main alarm
             // fires ONLY on Rest countdown completion, so the one-shot
             // completion signal belongs on the Rest module — never on the
-            // Stopwatch. alertState itself is still produced in DBProvider;
+            // Stopwatch. alertState itself is produced in TimerProvider;
             // only its visual target moved.
             <section
                 key={id}
@@ -106,10 +95,10 @@ export default function BasicTimer() {
                 </header>
 
                 <div className="timer-module__time">
-                    {formatCountdown(cdTime)}
+                    <CountdownReadout />
                 </div>
 
-                {!cdRunning && cdTime === 0 ? (
+                {!cdRunning && !cdStarted ? (
                     <div className="timer-presets">
                         <button className="btn-secondary timer-preset" onClick={() => startCountdown(1)}>60s</button>
                         <button className="btn-secondary timer-preset" onClick={() => startCountdown(1.5)}>90s</button>

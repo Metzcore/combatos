@@ -1,12 +1,6 @@
 import { useState } from 'react'
-import { useDB } from '../db/index.jsx'
-
-function formatTime(ms) {
-    const totalSeconds = Math.floor(ms / 1000)
-    const m = Math.floor(totalSeconds / 60)
-    const s = totalSeconds % 60
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
-}
+import { useTimerControls } from '../db/index.jsx'
+import { RoundsClockReadout, RoundsInterimReadout } from './TimerReadouts.jsx'
 
 // W15.1 — pure display helper: a compact textual prescription preview derived
 // ONLY from the existing config values. It never mutates config; empty-string
@@ -26,8 +20,10 @@ function formatPrescription(config) {
 }
 
 export default function RoundsTimer() {
-    const { roundsTimer, savedRoundsSetups, saveRoundsSetup, deleteRoundsSetup, alertState } = useDB()
-    const { config, setConfig, status, phase, currentRound, timeRemaining, nextInterimTarget, start, pause, reset, loadSetup } = roundsTimer
+    // W48: Controls only — this screen redraws on phase, round and status
+    // changes. The ticking clock and bell countdown are the readouts' job.
+    const { roundsTimer, savedRoundsSetups, saveRoundsSetup, deleteRoundsSetup, alertState } = useTimerControls()
+    const { config, setConfig, status, phase, currentRound, start, pause, reset, loadSetup } = roundsTimer
 
     const [setupName, setSetupName] = useState('')
 
@@ -162,7 +158,6 @@ export default function RoundsTimer() {
 
     const roundMin = Math.floor(config.round / 60);
     const roundSec = (config.round % 60).toString().padStart(2, '0');
-    const timeToNextInterim = nextInterimTarget > 0 ? Math.ceil(timeRemaining / 1000) - nextInterimTarget : 0;
 
     return (
         <main className="content timer-rounds">
@@ -195,14 +190,12 @@ export default function RoundsTimer() {
 
                 {/* Dominant clock */}
                 <div className="rounds-active__clock">
-                    {formatTime(timeRemaining)}
+                    <RoundsClockReadout />
                 </div>
 
                 {/* Interim bell countdown */}
                 <div className="rounds-active__interim">
-                    {phase === 'work' && config.interim > 0 && nextInterimTarget > 0
-                        ? `⚡ BELL IN ${timeToNextInterim}s`
-                        : ''}
+                    <RoundsInterimReadout />
                 </div>
 
                 {/* Action buttons */}

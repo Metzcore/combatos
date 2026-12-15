@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { shownSecondsChanged } from '../utils/timerDisplay.js';
 
 // The screen wake lock is not handled here: DBProvider holds it while any
 // timer runs, using `status` (W47).
@@ -101,7 +102,10 @@ export default function useRoundsTimer({ triggerMainAlarm, triggerInterimAlarm }
             }
         }
 
-        setTimeRemaining(remainingMs);
+        // Store a new time only when the screen would show a different second
+        // (W48): the 100 ms tick keeps the bells on time, the display redraws
+        // about once a second. Returning prev makes React skip the redraw.
+        setTimeRemaining(prev => (shownSecondsChanged(prev, remainingMs) ? remainingMs : prev));
 
         if (remainingMs <= 0) {
             triggerMainAlarm();

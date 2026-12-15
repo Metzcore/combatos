@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useDB } from '../db/index.jsx'
+import { useDB, useTimerControls } from '../db/index.jsx'
 import TrainHub from './TrainHub.jsx'
 import Timer from './Timer.jsx'
 import Calendar from './Calendar.jsx'
@@ -30,17 +30,16 @@ export default function AppShell() {
     // One banner at a time, update first; W38's install banner yields.
     const { status: updateStatus, restart } = useAppUpdate()
     const [updateDismissed, setUpdateDismissed] = useState(false)
-    const {
-        getLiveDraftRow, draftPhase, swRunning, swTime, cdRunning, cdTime, roundsTimer,
-    } = useDB()
+    const { getLiveDraftRow, draftPhase } = useDB()
+    // W48: one flag from the timer Controls, which changes only on
+    // start/stop/reset, so the shell no longer redraws on every timer tick.
+    const { timersActive } = useTimerControls()
     const install = useInstallState()
     const banner = resolveBanner({
         status: updateStatus,
-        workoutActive: isWorkoutActive({
+        workoutActive: timersActive || isWorkoutActive({
             liveRow: getLiveDraftRow(),
             draftPhase,
-            swRunning, swTime, cdRunning, cdTime,
-            roundsStatus: roundsTimer.status,
         }),
         dismissed: updateDismissed,
         installBannerMayShow: hasGuidance(install.state) && install.bannerMayShow,

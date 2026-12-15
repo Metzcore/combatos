@@ -20,9 +20,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 
+// W48: timer state comes from useTimerControls() / useTimerClock(). mockDB
+// keeps roundsTimer.timeRemaining; the mock hands it to the Clock, the way
+// TimerProvider does.
 let mockDB
 vi.mock('../db/index.jsx', () => ({
-    useDB: () => mockDB
+    useTimerControls: () => mockDB,
+    useTimerClock: () => ({ swTime: 0, cdTime: 0, roundsTimeRemaining: mockDB.roundsTimer.timeRemaining }),
 }))
 
 import RoundsTimer from './RoundsTimer.jsx'

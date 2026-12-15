@@ -11,26 +11,15 @@
  *
  * In-memory shared state (not persisted to Dexie):
  *   activeWorkout — current HUD session inputs (survives tab switches)
- *   timerState    — stopwatch + countdown state (survives tab switches)
+ *   timer state   — stopwatch, countdown and Custom Rounds: in TimerProvider
+ *                   (./TimerProvider.jsx, W48), rendered inside DBProvider
  */
 
 import Dexie from 'dexie'
-import { useState, useEffect, useRef, useCallback, createContext, useContext } from 'react'
-import useRoundsTimer from '../hooks/useRoundsTimer.js'
-import { normalizeBlockOrder, moveBlock } from '../utils/blockOrder.js'
-import { primeBell, ringBell, pruneBellCache } from '../utils/bellAudio.js'
-import { createWakeLockKeeper } from '../utils/wakeLockKeeper.js'
-import { timerWantsWakeLock } from '../utils/wakeLock.js'
+import { useState, useEffect, useCallback, createContext, useContext } from 'react'
+import { normalizeBlockOrder } from '../utils/blockOrder.js'
+import { TimerProvider } from './TimerProvider.jsx'
 
-// Timer bell files. Bump ?v= whenever a bell file changes: the service worker
-// serves bells cache-first ('bell-audio', vite.config.js), so a new file at an
-// unchanged URL would never reach phones that already cached the old one.
-// v=2 (2026-12-12): louder three-ring round bell.
-const BELL_URL = '/bell.mp3?v=2'
-const INTERIM_BELL_URL = '/bell-interim.mp3'
-import {
-    REST_IDLE, restDisplaySeconds, restIsFinished, startRest, toggleRest, addRest,
-} from '../utils/restCountdown.js'
 import { computeSessionCounts } from '../utils/phaseUnlock.js'
 import { trySyncQueue, enqueueSync, initSyncListeners } from '../sync/syncQueue.js'
 import { useAuth } from '../auth/AuthProvider.jsx'
@@ -53,6 +42,10 @@ import { AGENT_ENDPOINT_URL_KEY, AGENT_ENDPOINT_TOKEN_KEY } from './backupRedact
 // error via `import { CartridgeValidationError } from '../../db/index.jsx'`
 // alongside the useDB()/db imports they already make from this module.
 export { CartridgeValidationError }
+
+// W48 — timer hooks. Exported from here so components keep importing from
+// this module (and tests keep mocking just this module).
+export { useTimer, useTimerControls, useTimerClock } from './TimerProvider.jsx'
 
 // Re-export for backward compatibility (syncQueue.test.js and any external
 // consumer importing trySyncQueue from db/index.jsx keep working unchanged).
@@ -390,239 +383,11 @@ export function DBProvider({ children }) {
     const [cartridgeBlockOpen, setCartridgeBlockOpen] = useState(WORKOUT_DEFAULTS.cartridgeBlockOpen)
     const [cartridgeScrollY, setCartridgeScrollY] = useState(WORKOUT_DEFAULTS.cartridgeScrollY)
 
-    // ── In-memory timer state (not persisted to Dexie) ────────────────────────
-    const [swTime, setSwTime] = useState(0)
-    const [swRunning, setSwRunning] = useState(false)
-    const [cdTime, setCdTime] = useState(0)
-    const [cdRunning, setCdRunning] = useState(false)
-    const [alertState, setAlertState] = useState('none')
-
-    // Refs for intervals and audio — not React state, no serialisation needed
-    const swIntervalRef = useRef(null)
-    const swStartRef = useRef(0)       // timestamp anchor for accurate elapsed ms
-    const cdIntervalRef = useRef(null)
-    const restRef = useRef(REST_IDLE)  // rest countdown source of truth (end time / paused ms)
-    const audioRef = useRef(null)
-    const interimAudioRef = useRef(null)
-    const wakeLockKeeperRef = useRef(null)
-
-    // ── Preload bell audio once at provider mount ─────────────────────────────
-    useEffect(() => {
-        audioRef.current = new Audio(BELL_URL)
-        audioRef.current.volume = 1.0
-        interimAudioRef.current = new Audio(INTERIM_BELL_URL)
-        interimAudioRef.current.volume = 1.0
-
-        // Fill the offline bell cache (vite.config.js, 'bell-audio'). <audio>
-        // only asks for byte ranges, which the service worker never caches,
-        // so fetch each file once in full. Served from cache once it is there.
-        if (typeof navigator !== 'undefined' && navigator.serviceWorker?.controller) {
-            for (const url of [BELL_URL, INTERIM_BELL_URL]) {
-                fetch(url).catch(() => { })
-            }
-            // Drop copies of bell files the app no longer plays (old ?v=).
-            pruneBellCache(window.caches, 'bell-audio', [BELL_URL, INTERIM_BELL_URL])
-        }
-
-        // Unlock both bells on a tap so timers can ring them later. The unlock
-        // plays MUTED (see utils/bellAudio.js): an audible play-then-pause kept
-        // other apps' music turned down until a bell next played to its end.
-        // Stops listening once both unlocked; otherwise retries on the next tap.
-        let unlocked = false
-        let unlocking = false
-        const unlockAudio = () => {
-            if (unlocked || unlocking) return
-            unlocking = true
-            Promise.all([primeBell(audioRef.current), primeBell(interimAudioRef.current)])
-                .then(([main, interim]) => {
-                    unlocking = false
-                    if (main && interim) {
-                        unlocked = true
-                        document.removeEventListener('click', unlockAudio)
-                    }
-                })
-        }
-        document.addEventListener('click', unlockAudio)
-        return () => document.removeEventListener('click', unlockAudio)
-    }, [])
-
-    // ── WakeLock helpers ──────────────────────────────────────────────────────
-    // The phone drops the lock whenever the app is hidden; the keeper asks for
-    // it again when the app is visible while a timer still wants it.
-    if (wakeLockKeeperRef.current === null) {
-        wakeLockKeeperRef.current = createWakeLockKeeper({
-            getWakeLock: () => (typeof navigator !== 'undefined' ? navigator.wakeLock : undefined),
-            doc: typeof document !== 'undefined' ? document : undefined,
-        })
-    }
-
-    useEffect(() => {
-        const onVisibility = () => { wakeLockKeeperRef.current.handleVisibilityChange() }
-        document.addEventListener('visibilitychange', onVisibility)
-        return () => document.removeEventListener('visibilitychange', onVisibility)
-    }, [])
-
-    const requestWakeLock = useCallback(() => wakeLockKeeperRef.current.request(), [])
-
-    const releaseWakeLock = useCallback(() => wakeLockKeeperRef.current.release(), [])
-
-    // ── Alarm (bell + vibrate + flash) ────────────────────────────────────────
-    const triggerAlarm = useCallback(() => {
-        ringBell(audioRef.current).catch(console.error)
-        try {
-            if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-                navigator.vibrate([500, 200, 500])
-            }
-        } catch (e) {
-            console.warn('Vibration not supported', e)
-        }
-        setAlertState('main')
-        setTimeout(() => setAlertState(prev => prev === 'main' ? 'none' : prev), 800)
-    }, [])
-
-    const triggerInterimAlarm = useCallback(() => {
-        ringBell(interimAudioRef.current).catch(console.error)
-        try {
-            if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-                navigator.vibrate([200]) // Short vibrate for interim
-            }
-        } catch (e) {
-            console.warn('Vibration not supported', e)
-        }
-        setAlertState('interim')
-        setTimeout(() => setAlertState(prev => prev === 'interim' ? 'none' : prev), 400)
-    }, [])
-
-    // ── Custom Rounds Timer ───────────────────────────────────────────────────
-    const roundsTimer = useRoundsTimer({
-        triggerMainAlarm: triggerAlarm,
-        triggerInterimAlarm: triggerInterimAlarm
-    })
-
-    // ── Screen wake lock: one owner for all three timers (W47) ───────────────
-    // Held exactly while any timer runs. Timers used to release it on their
-    // own stop, checking only some of the others, so stopping one could let
-    // the screen sleep while another still ran.
-    const wantsWakeLock = timerWantsWakeLock({ swRunning, cdRunning, roundsStatus: roundsTimer.status })
-    useEffect(() => {
-        if (wantsWakeLock) requestWakeLock()
-        else releaseWakeLock()
-    }, [wantsWakeLock, requestWakeLock, releaseWakeLock])
-
-    const [savedRoundsSetups, setSavedRoundsSetups] = useState([])
-
-    const saveRoundsSetup = useCallback(async (setup) => {
-        setSavedRoundsSetups(prev => {
-            if (prev.length >= 10) {
-                alert("Maximum 10 saved setups reached. Please delete one first.");
-                return prev;
-            }
-            const newSetups = [...prev, { ...setup, id: Date.now() }];
-            setSetting('savedRoundsTimers', newSetups).catch(console.error);
-            return newSetups;
-        });
-    }, []);
-
-    const deleteRoundsSetup = useCallback(async (id) => {
-        setSavedRoundsSetups(prev => {
-            const newSetups = prev.filter(s => s.id !== id);
-            setSetting('savedRoundsTimers', newSetups).catch(console.error);
-            return newSetups;
-        });
-    }, []);
-
-    // ── Basic Timer block order (W15) ─────────────────────────────────────────
-    // LAYOUT ONLY: which order the Stopwatch / Rest Timer cards render in on
-    // the Basic tab. The timers themselves tick in this provider regardless
-    // of display position. Persisted in the settings table (fallback-on-read,
-    // no eager write — same pattern as savedRoundsTimers above).
-    const [basicTimerBlockOrder, setBasicTimerBlockOrder] = useState(() => normalizeBlockOrder(undefined))
-
-    const moveBasicTimerBlock = useCallback((id, delta) => {
-        setBasicTimerBlockOrder(prev => {
-            const next = moveBlock(prev, id, delta)
-            if (next !== prev) {
-                setSetting('basicTimerBlockOrder', next).catch(console.error)
-            }
-            return next
-        })
-    }, [])
-
-    // ── Stopwatch interval — runs in provider, survives tab unmount ───────────
-    useEffect(() => {
-        if (swRunning) {
-            // Re-anchor start time against current swTime so pausing preserves progress
-            swStartRef.current = Date.now() - swTime
-            swIntervalRef.current = setInterval(() => {
-                setSwTime(Date.now() - swStartRef.current)
-            }, 10)
-        } else {
-            clearInterval(swIntervalRef.current)
-        }
-        return () => clearInterval(swIntervalRef.current)
-    }, [swRunning]) // intentionally excludes swTime — anchor is set once on start
-
-    // ── Rest countdown — clock-driven, runs in provider, survives tab unmount ─
-    // restRef holds the source of truth (utils/restCountdown.js): the END time
-    // while running, so time keeps passing while the phone has the app frozen
-    // in the background. cdTime/cdRunning are the displayed copy.
-    const applyRest = useCallback((next) => {
-        restRef.current = next
-        setCdRunning(next.status === 'running')
-        setCdTime(restDisplaySeconds(next, Date.now()))
-    }, [])
-
-    useEffect(() => {
-        if (!cdRunning) return undefined
-        const tick = () => {
-            const now = Date.now()
-            const rest = restRef.current
-            if (restIsFinished(rest, now)) {
-                // Going idle first means a second tick (interval and
-                // visibilitychange together) cannot ring the bell twice.
-                applyRest(REST_IDLE)
-                triggerAlarm()
-                return
-            }
-            setCdTime(restDisplaySeconds(rest, now)) // no re-render unless the second changed
-        }
-        // On return from another app, catch up straight away: show the right
-        // time, or ring now if the rest ran out while the app was away.
-        const onVisibility = () => { if (document.visibilityState === 'visible') tick() }
-        cdIntervalRef.current = setInterval(tick, 250)
-        document.addEventListener('visibilitychange', onVisibility)
-        return () => {
-            clearInterval(cdIntervalRef.current)
-            document.removeEventListener('visibilitychange', onVisibility)
-        }
-    }, [cdRunning, applyRest, triggerAlarm])
-
-    // ── Timer actions ─────────────────────────────────────────────────────────
-
-    const toggleStopwatch = useCallback(() => {
-        setSwRunning(prev => !prev)
-    }, [])
-
-    const resetStopwatch = useCallback(() => {
-        setSwRunning(false)
-        setSwTime(0)
-    }, [])
-
-    const startCountdown = useCallback((minutes) => {
-        applyRest(startRest(Math.round(minutes * 60) * 1000, Date.now()))
-    }, [applyRest])
-
-    const toggleCountdown = useCallback(() => {
-        applyRest(toggleRest(restRef.current, Date.now()))
-    }, [applyRest])
-
-    const cancelCountdown = useCallback(() => {
-        applyRest(REST_IDLE)
-    }, [applyRest])
-
-    const addCountdownTime = useCallback((seconds) => {
-        applyRest(addRest(restRef.current, seconds * 1000, Date.now()))
-    }, [applyRest])
+    // ── Timers ───────────────────────────────────────────────────────────────
+    // Timer state, bells and the screen wake lock live in TimerProvider
+    // (./TimerProvider.jsx, W48), rendered inside this provider below. This
+    // provider only reads the two stored timer settings at startup.
+    const [timerInit, setTimerInit] = useState(null)
 
     // ── Active workout actions ────────────────────────────────────────────────
 
@@ -978,14 +743,15 @@ export function DBProvider({ children }) {
             const autoPush = await getSetting('agentBackupAutoPush')
             setAgentAutoPushState(autoPush === true)
 
+            // Stored timer settings, handed to TimerProvider when it mounts.
             const setups = await getSetting('savedRoundsTimers')
-            if (Array.isArray(setups)) {
-                setSavedRoundsSetups(setups)
-            }
-
             // W15 — normalizeBlockOrder handles undefined (no stored value →
             // default order) and any stale/corrupt stored shape; never throws.
-            setBasicTimerBlockOrder(normalizeBlockOrder(await getSetting('basicTimerBlockOrder')))
+            const blockOrder = normalizeBlockOrder(await getSetting('basicTimerBlockOrder'))
+            setTimerInit({
+                savedRoundsSetups: Array.isArray(setups) ? setups : [],
+                basicTimerBlockOrder: blockOrder,
+            })
 
             await refreshCounts()
             await refreshPending()
@@ -1185,7 +951,7 @@ export function DBProvider({ children }) {
         }
     }, [refreshCounts, refreshPending])
 
-    if (!ready) {
+    if (!ready || !timerInit) {
         return (
             <div className="app" style={{ justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}>
                 <div style={{ textAlign: 'center', color: 'var(--dim)' }}>
@@ -1262,17 +1028,16 @@ export function DBProvider({ children }) {
             continueDraft, draftIssue, resumeDraft, discardCurrentDraft,
             draftCreatedAt, draftLifecycleKey, getLiveDraftRow, retryHydration,
 
-            // ── Timer state ──
-            swTime, swRunning, toggleStopwatch, resetStopwatch,
-            cdTime, cdRunning, startCountdown, toggleCountdown, cancelCountdown, addCountdownTime,
-            alertState,
-            basicTimerBlockOrder, moveBasicTimerBlock,
-
-            // ── Custom Rounds Timer ──
-            roundsTimer,
-            savedRoundsSetups, saveRoundsSetup, deleteRoundsSetup
+            // Timer state is NOT here (W48): read it with useTimerControls()
+            // or useTimer(), so timer ticks do not redraw every useDB() user.
         }}>
-            {children}
+            <TimerProvider
+                initialSavedRoundsSetups={timerInit.savedRoundsSetups}
+                initialBasicTimerBlockOrder={timerInit.basicTimerBlockOrder}
+                persistSetting={setSetting}
+            >
+                {children}
+            </TimerProvider>
         </DBContext.Provider>
     )
 }

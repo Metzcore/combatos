@@ -20,9 +20,16 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 
+// W48: timer state comes from useTimerControls() / useTimerClock(). mockDB
+// keeps the flat field names; the mock splits them the way TimerProvider does.
 let mockDB
 vi.mock('../db/index.jsx', () => ({
-    useDB: () => mockDB
+    useTimerControls: () => ({
+        ...mockDB,
+        swStarted: mockDB.swTime > 0,
+        cdStarted: mockDB.cdTime > 0,
+    }),
+    useTimerClock: () => ({ swTime: mockDB.swTime, cdTime: mockDB.cdTime, roundsTimeRemaining: 0 }),
 }))
 
 import BasicTimer from './BasicTimer.jsx'
