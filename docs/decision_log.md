@@ -2,6 +2,28 @@
 
 ---
 
+## 2026-12-15 · Timer context split, one wake-lock owner, and no-programme accounts (W46–W48, W37)
+
+**Context:** The timer speed work planned on 2026-12-12, then W37 ahead of the next client.
+
+| # | Decision | Rationale |
+|---|----------|-----------|
+| 1 | **One owner for the screen wake lock:** a single effect holds it exactly while `timerWantsWakeLock()` says any timer runs | Each timer released the lock on stop while checking only some of the others |
+| 2 | **Timer state lives in `TimerProvider`, not `DBProvider`;** read through `useTimerControls` / `useTimerClock` / `useTimer`, never `useDB()` | `DBProvider`'s value changed on every tick, so every `useDB` user redrew. Measured 800 redraws/s → 0 |
+| 3 | **The legacy HUD is never an idle fallback.** It mounts only to resume a live legacy draft. No programme assigned → "No program yet" on Today and Plan | It ran the developer's own original programme for any new account (Track B's test account, 2026-08-10) |
+| 4 | **Programmes assigned but unknown to this build → "update required" on Today**, the same as Library | It also fell through to the HUD before |
+
+**Verified:** `main` at `fa699a4`; 1,439 tests and the build pass; CI green on #122. Read-only
+production check: 5 accounts, 1 with no programme and 0 sessions, so nobody was affected by W37.
+
+**Not done / deferred:** phone checks of W47, W48 and W37; the production deploy was not checked
+on the dashboard. No browser check of the W37 panel (local sign-in broken, and the developer's
+account has a programme).
+
+**Next:** the phone checks, then `VITE_DEV_PASSWORD` and W32.
+
+---
+
 ## 2026-12-12 · Timer/audio polish: colour means run state; bell assets are versioned
 
 **Context:** The developer reported other apps' music turning down whenever Combat OS opened. That

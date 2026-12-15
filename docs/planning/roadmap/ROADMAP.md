@@ -193,7 +193,7 @@ Improvements the developer noticed in daily use, scoped one item per PR.
       _Merged in PR #101 (`db3e1d2`), 2026-09-30 — 63 files / 1217 tests. Not observed live: 31
       fresh tokens that session were all accepted first time, so the retry path is proven by unit
       tests against the exact logged response body, not by a reproduction._
-- [ ] W37 · **IMPL** · before the next client is onboarded · **No-programme accounts stop falling
+- [x] W37 · _Merged in PR #122._ · **IMPL** · before the next client is onboarded · **No-programme accounts stop falling
       back to the legacy HUD**: `TodayRouter` sends an account with no cartridge access to the
       pre-cartridge HUD, which runs the developer's own original programme — what Track B's test
       account saw on 2026-08-10 (logged there as a suspected cache bug; it is not). Measured
@@ -260,17 +260,17 @@ Improvements the developer noticed in daily use, scoped one item per PR.
       `data-state`). Developer ruling 2026-12-12: colour means RUN STATE, not purpose — the rest
       timer often times boxing rounds, so a purpose colour (green = rest) was rejected. Custom
       Rounds keeps its phase colours. Reverses W15.1's deliberately subtle running state.
-- [ ] W46 · **IMPL** · **"Rest Timer" renamed "Timer"** on Timer › Basic (label + aria-label + guide).
+- [x] W46 · _Merged in PR #118._ · **IMPL** · **"Rest Timer" renamed "Timer"** on Timer › Basic (label + aria-label + guide).
       Developer ruling 2026-12-12: the card times anything (often boxing rounds), so the purpose
       word goes, matching W45's run-state-only colour. Internal ids (`rest`, `cdTime`) unchanged.
-- [ ] W47 · **IMPL** · **One owner for the screen wake lock**: each timer released the lock
+- [x] W47 · _Merged in PR #120._ · **IMPL** · **One owner for the screen wake lock**: each timer released the lock
       when it stopped, checking only some of the others (stopwatch → countdown only; countdown →
       stopwatch only; Custom Rounds pause/reset/finish → none), so stopping one timer could let
       the screen sleep while another still ran. Now one effect in `DBProvider` holds the lock
       exactly while `timerWantsWakeLock()` (`utils/wakeLock.js`, pure + tested) says any timer is
       running; `useRoundsTimer` no longer touches the lock. `wakeLockKeeper` internals unchanged.
       What's new entry. Plan approved 2026-12-12; no prompt file — scoped in-session.
-- [ ] W48 · **IMPL** · **Timer state out of the big DB context** (performance, no visible
+- [x] W48 · _Merged in PR #121._ · **IMPL** · **Timer state out of the big DB context** (performance, no visible
       change): timer state and the rounds hook live in `DBProvider`, whose value is a fresh object
       every render, so every stopwatch tick (10 ms) and rounds tick (100 ms) redraws all 16
       `useDB()` users, including `AppShell`. Move them into a nested `TimerProvider` with a
