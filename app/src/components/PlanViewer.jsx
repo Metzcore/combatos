@@ -68,6 +68,15 @@ export default function PlanViewer({ onOpenLibrary }) {
                         Pick one of the programs available to you.
                     </ProgramStatusPanel>
                 )}
+                {planState === 'no-programme' && (
+                    <ProgramStatusPanel
+                        title="No program yet"
+                        action={offline ? null : refresh}
+                        actionLabel="Check again"
+                    >
+                        Your coach will assign one. When they do, it shows up here.
+                    </ProgramStatusPanel>
+                )}
                 {planState === 'update-required' && (
                     <ProgramStatusPanel title="Update Combat OS to view your plan">
                         Your active program needs a newer version of the app.

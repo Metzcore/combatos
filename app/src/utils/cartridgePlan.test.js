@@ -56,4 +56,17 @@ describe('getCartridgePlanState', () => {
             activeCartridge: null,
         })).toBe('no-active')
     })
+
+    it('W37: nothing assigned at all — no-programme, not a Library nudge', () => {
+        expect(getCartridgePlanState({
+            ...base,
+            snapshot: { activeId: null, availableIds: [] },
+        })).toBe('no-programme')
+
+        expect(getCartridgePlanState({
+            ...base,
+            snapshot: { activeId: null, availableIds: [] },
+            offline: true,
+        })).toBe('no-programme')
+    })
 })
