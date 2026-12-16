@@ -666,8 +666,37 @@ export const GUIDE_ARTICLES = [
         ],
         keywords: ['share phone', 'two accounts', 'another account', 'sign out', 'family'],
     },
+    {
+        id: 'ts-screen-problem',
+        section: 'trouble',
+        title: `"This screen hit a problem"`,
+        summary: 'Something on that screen broke. The rest of the app still works.',
+        body: [
+            `A workout in progress is saved on this phone, so you can pick it up again.`,
+            `If the whole app says "Combat OS hit a problem", tap Reload app.`,
+        ],
+        steps: [
+            `Tap Try again.`,
+            `Still showing? Switch to another tab at the bottom, then come back.`,
+            `Still showing? Tap Reload app.`,
+            `If it keeps happening, tap Details and send your coach a screenshot.`,
+        ],
+        keywords: ['error', 'crash', 'broken', 'blank screen', 'white screen', 'black screen', 'hit a problem', 'try again', 'reload'],
+    },
 
     // ─────────────────────── What's new (newest first) ───────────────────────
+    {
+        id: 'whatsnew-screen-problem',
+        section: 'new',
+        date: '2026-12-16',
+        title: 'A way back when a screen breaks',
+        summary: 'If a screen breaks, you now see "This screen hit a problem" instead of a blank app.',
+        body: [
+            `Before, a fault on one screen could leave the whole app blank until you closed it. Now that screen shows Try again and Reload app, and the tabs at the bottom keep working. A workout in progress stays saved on this phone.`,
+        ],
+        related: ['ts-screen-problem'],
+        keywords: ['error', 'crash', 'blank screen', 'hit a problem', 'new'],
+    },
     {
         id: 'whatsnew-no-programme',
         section: 'new',

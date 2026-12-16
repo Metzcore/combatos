@@ -9,6 +9,7 @@ import BottomNav from './BottomNav.jsx'
 import WeightDueRail from './WeightDueRail.jsx'
 import InstallGuidance from './InstallGuidance.jsx'
 import UpdateBanner from './UpdateBanner.jsx'
+import ErrorBoundary, { HubErrorFallback } from './ErrorBoundary.jsx'
 import { useWeightDue } from '../hooks/useWeightDue.js'
 import { useAppUpdate } from '../hooks/useAppUpdate.js'
 import { useInstallState } from '../hooks/useInstallState.js'
@@ -91,38 +92,43 @@ export default function AppShell() {
             )}
             {banner === 'install' && <InstallGuidance variant="banner" />}
 
-            {activeHub === 'train' && (
-                <TrainHub
-                    activeTab={topTabs.train}
-                    onTabChange={t => selectHubTab('train', t)}
-                    onOpenGuide={goGuide}
-                />
-            )}
-            {activeHub === 'timer' && (
-                <Timer
-                    activeMode={topTabs.timer}
-                    onModeChange={t => selectHubTab('timer', t)}
-                />
-            )}
-            {activeHub === 'log' && (
-                <Calendar
-                    view={topTabs.log}
-                    onViewChange={t => selectHubTab('log', t)}
-                />
-            )}
-            {activeHub === 'checklist' && (
-                <ChecklistHub
-                    activeTab={topTabs.checklist}
-                    onTabChange={t => selectHubTab('checklist', t)}
-                />
-            )}
-            {/* W29: More owns its own screen selection locally, so unlike the
-                tabbed hubs it takes no tab props — see utils/moreNav.js.
-                W30 passes only an ENTRY screen, which seeds that local state
-                without taking ownership of it. */}
-            {activeHub === 'more' && (
-                <MoreHub key={moreEntryScreen} initialScreen={moreEntryScreen} />
-            )}
+            {/* W49: a render error in a hub shows HubErrorFallback instead of
+                blanking the app. The rails and bottom nav stay OUTSIDE the
+                boundary so the user can always leave; switching hub or top tab resets it. */}
+            <ErrorBoundary name="hub" resetKey={`${activeHub}:${topTabs[activeHub] ?? moreEntryScreen}`} fallback={HubErrorFallback}>
+                {activeHub === 'train' && (
+                    <TrainHub
+                        activeTab={topTabs.train}
+                        onTabChange={t => selectHubTab('train', t)}
+                        onOpenGuide={goGuide}
+                    />
+                )}
+                {activeHub === 'timer' && (
+                    <Timer
+                        activeMode={topTabs.timer}
+                        onModeChange={t => selectHubTab('timer', t)}
+                    />
+                )}
+                {activeHub === 'log' && (
+                    <Calendar
+                        view={topTabs.log}
+                        onViewChange={t => selectHubTab('log', t)}
+                    />
+                )}
+                {activeHub === 'checklist' && (
+                    <ChecklistHub
+                        activeTab={topTabs.checklist}
+                        onTabChange={t => selectHubTab('checklist', t)}
+                    />
+                )}
+                {/* W29: More owns its own screen selection locally, so unlike the
+                    tabbed hubs it takes no tab props — see utils/moreNav.js.
+                    W30 passes only an ENTRY screen, which seeds that local state
+                    without taking ownership of it. */}
+                {activeHub === 'more' && (
+                    <MoreHub key={moreEntryScreen} initialScreen={moreEntryScreen} />
+                )}
+            </ErrorBoundary>
 
             {/* Reserves layout space above the nav rather than overlaying, so
                 it can never cover a mid-workout control. */}
