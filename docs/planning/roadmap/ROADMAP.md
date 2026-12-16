@@ -278,6 +278,13 @@ Improvements the developer noticed in daily use, scoped one item per PR.
       when the shown value changes. Developer rulings 2026-12-12: timer fields leave `useDB()` (the
       three readers move to `useTimer()`, same names); stopwatch hundredths stay, in a small
       readout component. Prompt: `prompts/W48-timer-context-split.md`. After W47.
+- [ ] W49 · **IMPL** · **Error boundaries**: there was no React error boundary anywhere, so one
+      render error blanked the whole app (mid-workout, with no way back but killing it). Now
+      `AppShell` wraps the active hub in `ErrorBoundary` (fallback "This screen hit a problem":
+      Try again / Reload app / Details), with the bottom nav and rails outside it and a reset on
+      hub or top-tab change; `main.jsx` adds a last-resort app-level boundary (Reload app only).
+      Console logging only, no reporting service. Guide article `ts-screen-problem` + What's new.
+      Scoped in-session 2026-12-16 from the post-W48 improvement survey; no prompt file.
 
 ---
 

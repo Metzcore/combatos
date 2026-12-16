@@ -8,12 +8,17 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import { AuthProvider } from './auth/AuthProvider.jsx'
+import ErrorBoundary, { AppErrorFallback } from './components/ErrorBoundary.jsx'
 import './index.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>
-        <AuthProvider>
-            <App />
-        </AuthProvider>
+        {/* W49: last-resort boundary. Hub crashes are caught lower down, in
+            AppShell; this one catches the shell, providers and sign-in. */}
+        <ErrorBoundary name="app" fallback={AppErrorFallback}>
+            <AuthProvider>
+                <App />
+            </AuthProvider>
+        </ErrorBoundary>
     </React.StrictMode>
 )
