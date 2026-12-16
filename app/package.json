@@ -5,6 +5,7 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
+        "dev:local": "vite --mode localstack --port 5182 --strictPort",
         "build": "vite build",
         "preview": "vite preview",
         "test": "vitest run",

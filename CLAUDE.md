@@ -19,6 +19,8 @@ collaborate here — source-of-truth hierarchy, roles, evidence discipline — s
 - Decisions: `docs/planning/roadmap/OPEN-DECISIONS.md` (mostly ruled — D9 is still open; never
   silently default an open one).
 - Architecture facts: `ARCHITECTURE.md`. App code: `app/`. Tests: `npm test` in `app/`.
+- Browser checks: use the local Supabase stack (`docs/engineering/LOCAL-SUPABASE.md`,
+  `npm run dev:local` on port 5182). It signs into seeded test accounts, never production.
 
 ## Workflow
 Feature branch → PR to `main` → CI (tests + build) green → user merges → Cloudflare deploys.
